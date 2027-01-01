@@ -18,11 +18,16 @@ public interface MediaAssetRepository extends JpaRepository<MediaAsset, Long> {
 
     List<MediaAsset> findByOwner_IdAndMediaCategoryAndDeletedAtIsNull(Long ownerId, String mediaCategory);
 
+    List<MediaAsset> findByAchievement_IdAndMediaCategoryAndDeletedAtIsNull(
+        Long achievementId,
+        String mediaCategory
+    );
+
     List<MediaAsset> findByMediaCategoryAndStorageProvider(String mediaCategory, String storageProvider);
 
     long countByOwner_IdAndCreatedAtAfterAndDeletedAtIsNull(Long ownerId, LocalDateTime createdAt);
 
-    List<MediaAsset> findByPostIsNullAndProfileIsNullAndCreatedAtBeforeAndDeletedAtIsNull(
+    List<MediaAsset> findByPostIsNullAndProfileIsNullAndAchievementIsNullAndCreatedAtBeforeAndDeletedAtIsNull(
         LocalDateTime createdAt
     );
 

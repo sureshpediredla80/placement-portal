@@ -1,211 +1,163 @@
 import {
-    Card,
-    CardContent,
-    Typography,
-    Button,
-    Stack,
-    Box,
-    Chip,
+  Box,
+  Card,
+  CardActionArea,
+  CardContent,
+  Chip,
+  Stack,
+  Typography,
 } from "@mui/material";
+import ArrowOutwardRoundedIcon from "@mui/icons-material/ArrowOutwardRounded";
+import AutoStoriesOutlinedIcon from "@mui/icons-material/AutoStoriesOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import SignalCellularAltRoundedIcon from "@mui/icons-material/SignalCellularAltRounded";
 
-import {
-    Category,
-    SignalCellularAlt,
-    Event,
-} from "@mui/icons-material";
+const TopicCard = ({ topic, onViewDetails }) => {
+  const createdDate = topic.createdAt ? new Date(topic.createdAt) : null;
+  const createdLabel =
+    createdDate && !Number.isNaN(createdDate.getTime())
+      ? createdDate.toLocaleDateString()
+      : "Recently added";
 
-const TopicCard = ({ topic ,onViewDetails}) => {
-    return (
-        <Card
-            sx={{
-                position: "relative",
-                overflow: "hidden",
-                borderRadius: 3,
-                height: "100%",
-                transition: "all .3s ease",
-                cursor: "pointer",
-
-                "&::before": {
-                    content: '""',
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    width: 0,
-                    height: "4px",
-                    background:
-                        "linear-gradient(90deg, #1976d2, #42a5f5)",
-                    transition: "width .35s ease",
-                },
-
-                "&:hover": {
-                    transform: "translateY(-6px)",
-                    boxShadow: "0 16px 30px rgba(0,0,0,.12)",
-                    filter: "brightness(1.02)",
-                },
-
-                "&:hover::before": {
-                    width: "100%",
-                },
-                "&:hover .company-title": {
-                    color: "#1976d2",
-                },
-            }}
+  return (
+    <Card
+      className="anits-card"
+      sx={{
+        height: "100%",
+        overflow: "hidden",
+        borderRadius: "28px 12px 28px 12px",
+        transition: "transform 220ms ease, box-shadow 220ms ease",
+        "&:hover": {
+          transform: "translateY(-5px)",
+          boxShadow: "0 18px 38px rgba(7, 82, 73, .13)",
+        },
+      }}
+    >
+      <CardActionArea
+        onClick={() => onViewDetails(topic.id)}
+        aria-label={`Open learning resource: ${topic.title}`}
+        sx={{
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "stretch",
+          "& .MuiCardActionArea-focusHighlight": { opacity: 0 },
+          "&:focus-visible": { outline: "3px solid", outlineColor: "primary.main", outlineOffset: -3 },
+        }}
+      >
+        <Box
+          sx={{
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            minHeight: 112,
+            px: 2.5,
+            py: 2,
+            overflow: "hidden",
+            bgcolor: "rgba(8,123,109,.075)",
+            "&::after": {
+              content: '""',
+              position: "absolute",
+              width: 130,
+              height: 130,
+              right: -48,
+              top: -65,
+              border: "1px solid rgba(8,123,109,.14)",
+              borderRadius: "50%",
+              boxShadow: "0 0 0 18px rgba(8,123,109,.035)",
+            },
+          }}
         >
-            <CardContent>
-                <Stack spacing={2}>
+          <Box
+            sx={{
+              width: 56,
+              height: 56,
+              display: "grid",
+              placeItems: "center",
+              borderRadius: "18px 8px 18px 8px",
+              bgcolor: "primary.main",
+              color: "common.white",
+              boxShadow: "0 9px 20px rgba(8,123,109,.2)",
+            }}
+          >
+            <AutoStoriesOutlinedIcon />
+          </Box>
+          <Stack direction="row" spacing={0.75} alignItems="center">
+            {topic.isGlobal && (
+              <Chip size="small" label="Campus-wide" color="primary" variant="outlined" />
+            )}
+            {topic.category && (
+              <Chip
+                size="small"
+                label={topic.category}
+                sx={{ maxWidth: 132, bgcolor: "background.paper" }}
+              />
+            )}
+          </Stack>
+        </Box>
 
-                    {/* Title + Global */}
+        <CardContent sx={{ flex: 1, display: "flex", flexDirection: "column", p: 2.5 }}>
+          <Typography
+            variant="h6"
+            component="h2"
+            sx={{ fontWeight: 780, lineHeight: 1.3, overflowWrap: "anywhere" }}
+          >
+            {topic.title}
+          </Typography>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{
+              mt: 1,
+              lineHeight: 1.65,
+              display: "-webkit-box",
+              WebkitBoxOrient: "vertical",
+              WebkitLineClamp: 2,
+              overflow: "hidden",
+            }}
+          >
+            {topic.description || "Explore this subject and build skills for your career journey."}
+          </Typography>
 
-                    <Box
-                        sx={{
-                            position: "relative",
-                            mb: 2,
-                        }}
-                    >
-                        <Typography
-                            variant="h6"
-                            className="company-title"
-                            sx={{
-                                fontWeight: 700,
-                                fontSize: "1.15rem",
-                                color: "#1F2937",
-                                pr: 8,
-                            }}
-                        >
-                            {topic.title}
-                        </Typography>
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            spacing={1}
+            sx={{ mt: 2.25, mb: 2 }}
+          >
+            <Stack direction="row" spacing={0.75} alignItems="center">
+              <SignalCellularAltRoundedIcon fontSize="small" color="action" />
+              <Typography variant="caption" color="text.secondary">
+                {topic.difficultyLevel || "All levels"}
+              </Typography>
+            </Stack>
+            <Stack direction="row" spacing={0.75} alignItems="center">
+              <CalendarMonthOutlinedIcon fontSize="small" color="action" />
+              <Typography variant="caption" color="text.secondary">{createdLabel}</Typography>
+            </Stack>
+          </Stack>
 
-                        {topic.isGlobal && (
-                            <Chip
-                                label="Global"
-                                color="primary"
-                                size="small"
-                                sx={{
-                                    position: "absolute",
-                                    top: 0,
-                                    right: 0,
-                                }}
-                            />
-                        )}
-                    </Box>
-                    {/* Category */}
-                    <Typography
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            color: "#374151",
-                            fontSize: "0.95rem",
-                            fontWeight: 500,
-                        }}
-                    >
-                        <Category
-                            fontSize="small"
-                            sx={{
-                                mr: 1,
-                                color: "#6B7280",
-                            }}
-                        />
-
-                        <Box
-                            component="span"
-                            sx={{
-                                fontWeight: 600,
-                            }}
-                        >
-                            Category :
-                        </Box>
-
-                        &nbsp;
-                        {topic.category}
-                    </Typography>
-
-                    {/* Difficulty */}
-                    <Typography
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            color: "#374151",
-                            fontSize: "0.95rem",
-                            fontWeight: 500,
-                        }}
-                    >
-                        <SignalCellularAlt
-                            fontSize="small"
-                            sx={{
-                                mr: 1,
-                                color: "#6B7280",
-                            }}
-                        />
-
-                        <Box
-                            component="span"
-                            sx={{
-                                fontWeight: 600,
-                            }}
-                        >
-                            Difficulty :
-                        </Box>
-
-                        &nbsp;
-                        {topic.difficultyLevel}
-                    </Typography>
-
-                    {/* Created Date */}
-                    <Typography
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            color: "#374151",
-                            fontSize: "0.95rem",
-                            fontWeight: 500,
-                        }}
-                    >
-                        <Event
-                            fontSize="small"
-                            sx={{
-                                mr: 1,
-                                color: "#6B7280",
-                            }}
-                        />
-
-                        <Box
-                            component="span"
-                            sx={{
-                                fontWeight: 600,
-                            }}
-                        >
-                            Created :
-                        </Box>
-
-                        &nbsp;
-                        {new Date(
-                            topic.createdAt
-                        ).toLocaleDateString()}
-                    </Typography>
-
-                    <Button
-                        variant="contained"
-                        fullWidth
-                        sx={{
-                            mt: 1,
-                            fontSize: "0.85rem",
-                            fontWeight: 600,
-                            textTransform: "none",
-                            borderRadius: 2,
-                        }}
-                        onClick={() =>
-                            onViewDetails(
-                                topic.id
-                            )
-                        }
-                    >
-                        View Details
-                    </Button>
-
-                </Stack>
-            </CardContent>
-        </Card>
-    );
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            sx={{
+              mt: "auto",
+              pt: 1.5,
+              borderTop: "1px solid",
+              borderColor: "divider",
+              color: "primary.main",
+              fontWeight: 750,
+            }}
+          >
+            <Typography variant="body2" fontWeight={750}>Explore learning resource</Typography>
+            <ArrowOutwardRoundedIcon fontSize="small" />
+          </Stack>
+        </CardContent>
+      </CardActionArea>
+    </Card>
+  );
 };
 
 export default TopicCard;

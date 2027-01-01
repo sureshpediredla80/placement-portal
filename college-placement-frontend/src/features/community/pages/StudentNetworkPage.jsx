@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { generatePath, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  Alert, Avatar, Box, Button, Card, CardContent, Chip, Grid,
+  Alert, Box, Button, Card, CardContent, Chip, Grid,
   LinearProgress, Stack, Tab, Tabs, TextField, Typography
 } from "@mui/material";
+import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
+import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
+import HourglassTopRoundedIcon from "@mui/icons-material/HourglassTopRounded";
 import StudentPageHeader from "../../students/components/StudentPageHeader";
 import AuthenticatedMedia from "../../../components/common/AuthenticatedMedia";
+import DirectionAwareCard from "../../../components/motion/DirectionAwareCard";
+import AnimatedStateIcon from "../../../components/motion/AnimatedStateIcon";
+import MotionAvatar from "../../../components/motion/MotionAvatar";
+import SpringButton from "../../../components/motion/SpringButton";
 import { getBranches } from "../../branches/api/branchApi";
 import { ROUTES } from "../../../constants/routes";
 import {
@@ -14,8 +22,11 @@ import {
   sendConnectionRequest, cancelConnectionRequest, getConnectionStatus
 } from "../api/communityApi";
 
+const MotionTypography = motion.create(Typography);
+
 const StudentNetworkPage = () => {
   const navigate = useNavigate();
+  const reducedMotion = useReducedMotion();
   const [tab, setTab] = useState(0);
   const [search, setSearch] = useState("");
   const [branchId, setBranchId] = useState("");
@@ -193,6 +204,14 @@ const StudentNetworkPage = () => {
       </Tabs>
       {loading && <LinearProgress sx={{ mb: 2 }} />}
 
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={tab}
+          initial={{ opacity: 0, y: reducedMotion ? 0 : 7 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: reducedMotion ? 0 : -3 }}
+          transition={{ duration: reducedMotion ? 0.08 : 0.14, ease: "easeOut" }}
+        >
       {tab === 0 && (
         <>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mb: 2 }}>
@@ -228,21 +247,30 @@ const StudentNetworkPage = () => {
             />
             <Button variant="contained" onClick={() => loadDiscover(search, branchId, graduationYear)}>Search</Button>
           </Stack>
-          <Grid container spacing={2}>
+          <Grid container spacing={2} className="anits-stagger">
             {students.map((student) => (
               <Grid size={{ xs: 12, sm: 6, md: 4 }} key={student.id}>
-                <Card className="anits-card" sx={{ height: "100%" }}>
+                <DirectionAwareCard className="anits-card" sx={{ height: "100%" }}>
                   <CardContent>
                     <Stack direction="row" spacing={1.5} alignItems="center">
                       <AuthenticatedMedia src={student.profilePhotoUrl}>
-                        {(imageUrl) => <Avatar src={imageUrl}>{student.fullName?.[0]}</Avatar>}
+                        {(imageUrl) => (
+                          <MotionAvatar
+                            src={imageUrl}
+                            alt={student.fullName}
+                            layoutId={`student-avatar-${student.id}`}
+                          >
+                            {student.fullName?.[0]}
+                          </MotionAvatar>
+                        )}
                       </AuthenticatedMedia>
                       <Box sx={{ minWidth: 0 }}>
-                        <Typography
+                        <MotionTypography
                           component="button"
                           type="button"
                           variant="subtitle1"
                           noWrap
+                          layoutId={`student-name-${student.id}`}
                           onClick={() => navigate(generatePath(ROUTES.STUDENT_PUBLIC_PROFILE, { studentId: student.id }))}
                           sx={{
                             display: "block",
@@ -256,7 +284,7 @@ const StudentNetworkPage = () => {
                           }}
                         >
                           {student.fullName}
-                        </Typography>
+                        </MotionTypography>
                         <Typography variant="caption" color="text.secondary">
                           {student.branch?.name || "ANITS"} • Academic year {student.year}
                           {student.graduationYear ? ` • Class of ${student.graduationYear}` : ""}
@@ -266,9 +294,19 @@ const StudentNetworkPage = () => {
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
                       {student.professionalHeadline || "ANITS student"}
                     </Typography>
-                    <Button
+                    <SpringButton
                       fullWidth
                       variant="outlined"
+                      startIcon={
+                        <AnimatedStateIcon
+                          state={statuses[student.id]?.status || "CHECKING"}
+                          icon={statuses[student.id]?.status === "CONNECTED"
+                            ? <CheckCircleOutlineRoundedIcon />
+                            : statuses[student.id]?.status === "REQUEST_SENT"
+                              ? <HourglassTopRoundedIcon />
+                              : <PersonAddAlt1OutlinedIcon />}
+                        />
+                      }
                       disabled={
                         loading
                         || Boolean(pendingAction)
@@ -288,9 +326,9 @@ const StudentNetworkPage = () => {
                               : statuses[student.id].status === "REQUEST_RECEIVED"
                                 ? "Request received"
                                 : "Connect"}
-                    </Button>
+                    </SpringButton>
                   </CardContent>
-                </Card>
+                </DirectionAwareCard>
               </Grid>
             ))}
             {!loading && students.length === 0 && (
@@ -304,7 +342,7 @@ const StudentNetworkPage = () => {
 
       {tab === 1 && (
         <Grid container spacing={2.5}>
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }} className="anits-stagger">
             <Typography variant="h6" sx={{ mb: 1.5 }}>Incoming</Typography>
             {incoming.map((request) => (
               <Card className="anits-card" sx={{ mb: 1.5 }} key={request.id}>
@@ -319,22 +357,22 @@ const StudentNetworkPage = () => {
                   </Typography>
                   <Typography variant="body2" color="text.secondary">{request.senderHeadline || "ANITS student"}</Typography>
                   <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
-                    <Button
+                    <SpringButton
                       size="small"
                       variant="contained"
                       disabled={Boolean(pendingAction)}
                       onClick={() => accept(request.id)}
                     >
                       Accept
-                    </Button>
-                    <Button
+                    </SpringButton>
+                    <SpringButton
                       size="small"
                       variant="outlined"
                       disabled={Boolean(pendingAction)}
                       onClick={() => reject(request.id)}
                     >
                       Reject
-                    </Button>
+                    </SpringButton>
                   </Stack>
                 </CardContent>
               </Card>
@@ -343,7 +381,7 @@ const StudentNetworkPage = () => {
               <Typography color="text.secondary">No incoming requests.</Typography>
             )}
           </Grid>
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ xs: 12, md: 6 }} className="anits-stagger">
             <Typography variant="h6" sx={{ mb: 1.5 }}>Sent</Typography>
             {outgoing.map((request) => (
               <Card className="anits-card" sx={{ mb: 1.5 }} key={request.id}>
@@ -357,7 +395,7 @@ const StudentNetworkPage = () => {
                     {request.receiverName}
                   </Typography>
                   <Chip size="small" label="Pending" sx={{ mt: 1 }} />
-                  <Button
+                  <SpringButton
                     size="small"
                     color="error"
                     disabled={Boolean(pendingAction)}
@@ -365,7 +403,7 @@ const StudentNetworkPage = () => {
                     onClick={() => cancel(request.id)}
                   >
                     Cancel request
-                  </Button>
+                  </SpringButton>
                 </CardContent>
               </Card>
             ))}
@@ -377,24 +415,33 @@ const StudentNetworkPage = () => {
       )}
 
       {tab === 2 && (
-        <Grid container spacing={2}>
+        <Grid container spacing={2} className="anits-stagger">
           {connections.map((connection) => (
             <Grid size={{ xs: 12, sm: 6, md: 4 }} key={connection.id}>
-              <Card className="anits-card">
+              <DirectionAwareCard className="anits-card">
                 <CardContent>
                   <Stack direction="row" spacing={1.5} alignItems="center">
                     <AuthenticatedMedia src={connection.photoUrl}>
-                      {(imageUrl) => <Avatar src={imageUrl}>{connection.fullName?.[0]}</Avatar>}
+                      {(imageUrl) => (
+                        <MotionAvatar
+                          src={imageUrl}
+                          alt={connection.fullName}
+                          layoutId={`student-avatar-${connection.studentId}`}
+                        >
+                          {connection.fullName?.[0]}
+                        </MotionAvatar>
+                      )}
                     </AuthenticatedMedia>
                     <Box>
-                      <Typography
+                      <MotionTypography
                         component="button"
                         type="button"
+                        layoutId={`student-name-${connection.studentId}`}
                         onClick={() => navigate(generatePath(ROUTES.STUDENT_PUBLIC_PROFILE, { studentId: connection.studentId }))}
                         sx={{ p: 0, border: 0, background: "none", color: "text.primary", fontWeight: 800, cursor: "pointer" }}
                       >
                         {connection.fullName}
-                      </Typography>
+                      </MotionTypography>
                       <Typography variant="caption" color="text.secondary">
                         {connection.headline || [
                           connection.branchName || "ANITS",
@@ -404,7 +451,7 @@ const StudentNetworkPage = () => {
                       </Typography>
                     </Box>
                   </Stack>
-                  <Button
+                  <SpringButton
                     fullWidth
                     size="small"
                     color="error"
@@ -414,9 +461,9 @@ const StudentNetworkPage = () => {
                     onClick={() => remove(connection.id)}
                   >
                     Remove
-                  </Button>
+                  </SpringButton>
                 </CardContent>
-              </Card>
+              </DirectionAwareCard>
             </Grid>
           ))}
           {!loading && connections.length === 0 && (
@@ -426,6 +473,8 @@ const StudentNetworkPage = () => {
           )}
         </Grid>
       )}
+        </motion.div>
+      </AnimatePresence>
     </Box>
   );
 };

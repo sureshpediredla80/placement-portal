@@ -20,8 +20,9 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 
-import { updateProfile, uploadProfilePhoto } from "../api/studentApi";
+import { updateProfile, uploadProfileCover, uploadProfilePhoto } from "../api/studentApi";
 import AppFormField from "../../../components/common/AppFormField";
+import SpringButton from "../../../components/motion/SpringButton";
 
 const schema = yup.object({
 
@@ -120,6 +121,16 @@ const schema = yup.object({
         .nullable()
         .transform(v=>v===""?null:v)
         .url("Invalid Resume URL"),
+    portfolioLink: yup
+        .string()
+        .nullable()
+        .transform(v => v === "" ? null : v)
+        .url("Invalid Portfolio URL")
+        .test(
+            "portfolio-http-url",
+            "Portfolio URL must use HTTP or HTTPS",
+            value => !value || /^https?:\/\//i.test(value)
+        ),
     professionalHeadline: yup.string().max(160).nullable(),
     about: yup.string().max(5000).nullable(),
     profilePhotoUrl: yup
@@ -131,7 +142,15 @@ const schema = yup.object({
             "Invalid photo URL",
             value => !value || value.startsWith("/api/community/media/profile/") || /^https?:\/\//i.test(value)
         ),
-    coverImageUrl: yup.string().max(255).nullable().url("Invalid cover URL"),
+    coverImageUrl: yup
+        .string()
+        .max(255)
+        .nullable()
+        .test(
+            "cover-image-url",
+            "Invalid cover URL",
+            value => !value || value.startsWith("/api/community/media/profile/") || /^https?:\/\//i.test(value)
+        ),
     profileVisibility: yup.string().nullable(),
 
 });
@@ -237,6 +256,7 @@ const UpdateProfileDialog = ({
                              }) => {
     const [isUpdating, setIsUpdating] = useState(false);
     const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+    const [isUploadingCover, setIsUploadingCover] = useState(false);
 
     const handleCurrentLocation = () => {
 
@@ -330,8 +350,8 @@ const UpdateProfileDialog = ({
 
             linkedinLink:"",
 
-            resumeUrl:""
-            ,
+            resumeUrl:"",
+            portfolioLink:"",
             professionalHeadline:"",
             about:"",
             profilePhotoUrl:"",
@@ -393,8 +413,9 @@ const UpdateProfileDialog = ({
 
 
                 resumeUrl:
-                    student.resumeUrl || ""
-                ,
+                    student.resumeUrl || "",
+                portfolioLink:
+                    student.portfolioLink || "",
                 professionalHeadline: student.professionalHeadline || "",
                 about: student.about || "",
                 profilePhotoUrl: student.profilePhotoUrl || "",
@@ -424,6 +445,25 @@ const UpdateProfileDialog = ({
         }
     };
 
+    const handleProfileCoverUpload = async (event) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        setIsUploadingCover(true);
+        try {
+            const response = await uploadProfileCover(file);
+            setValue("coverImageUrl", response.coverImageUrl);
+            showSnackbar("Profile cover uploaded successfully.", "success");
+        } catch (error) {
+            showSnackbar(
+                error.response?.data?.message || error.message || "Failed to upload profile cover.",
+                "error"
+            );
+        } finally {
+            setIsUploadingCover(false);
+            event.target.value = "";
+        }
+    };
+
     const onSubmit = async (data) => {
         try {
             setIsUpdating(true);
@@ -436,6 +476,7 @@ const UpdateProfileDialog = ({
                         value !== undefined
                 )
             );
+            cleanedData.portfolioLink = data.portfolioLink ?? "";
 
             await updateProfile(cleanedData);
 
@@ -700,6 +741,15 @@ const UpdateProfileDialog = ({
                             </Stack>
                         </Grid>
                         <Grid item xs={12} md={6}>
+                            <Button component="label" variant="outlined" disabled={isUploadingCover}>
+                                {isUploadingCover ? "Uploading..." : "Upload cover image"}
+                                <input
+                                    hidden
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    onChange={handleProfileCoverUpload}
+                                />
+                            </Button>
                             <AppFormField control={control} name="coverImageUrl" label="Cover Image URL" />
                         </Grid>
                         <Grid item xs={12}>
@@ -754,6 +804,14 @@ const UpdateProfileDialog = ({
                             />
                         </Grid>
 
+                        <Grid item xs={12}>
+                            <AppFormField
+                                control={control}
+                                name="portfolioLink"
+                                label="Portfolio URL"
+                            />
+                        </Grid>
+
 
                     </Grid>
 
@@ -768,13 +826,13 @@ const UpdateProfileDialog = ({
                     Cancel
                 </Button>
 
-                <Button
+                <SpringButton
                     variant="contained"
                     onClick={handleSubmit(onSubmit)}
                     disabled={isUpdating}
                 >
                     {isUpdating ? "Updating..." : "Update"}
-                </Button>
+                </SpringButton>
             </DialogActions>
         </Dialog>
     );

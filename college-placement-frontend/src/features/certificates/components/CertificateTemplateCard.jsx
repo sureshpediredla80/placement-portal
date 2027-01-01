@@ -1,509 +1,255 @@
+import { useState } from "react";
 import {
-    WorkspacePremium,
-    Visibility,
-} from "@mui/icons-material";
-import DeleteIcon from "@mui/icons-material/Delete";
+    Alert,
+    Avatar,
+    Box,
+    Button,
+    CardContent,
+    Chip,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    Divider,
+    IconButton,
+    Stack,
+    Typography,
+} from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
-import {
-    Card,
-    CardContent,
-    Typography,
-    Chip,
-    Box,
-    Stack,
-    Divider,
-    Button,
-    IconButton,
-} from "@mui/material";
-import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
-import { useState } from "react";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutlined";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
+import AuthenticatedAttachmentMedia from "../../../components/common/AuthenticatedAttachmentMedia";
+import DirectionAwareCard from "../../../components/motion/DirectionAwareCard";
+
+const statusStyles = {
+    APPROVED: { color: "success.dark", background: "rgba(46,125,50,.10)" },
+    REJECTED: { color: "error.dark", background: "rgba(211,47,47,.09)" },
+    PENDING: { color: "warning.dark", background: "rgba(237,108,2,.10)" },
+};
+
 const CertificateTemplateCard = ({
-                                     certificate,
-                                     onDelete,
-                                     onApprove,
-                                     onReject,
-                                     showActions = false,
-                                     showDelete = false,
-                                 }) => {
-    const [hovered, setHovered] = useState(false); const [openDeleteOverlay, setOpenDeleteOverlay] = useState(false);   const getStatusStyle = (status) => {
-        switch (status) {
-            case "APPROVED":
-                return {
-                    bgcolor: "#E8F5E9",
-                    color: "#2E7D32",
-                };
+    certificate,
+    onDelete,
+    onApprove,
+    onReject,
+    showActions = false,
+    showDelete = false,
+}) => {
+    const [openDeleteOverlay, setOpenDeleteOverlay] = useState(false);
+    const statusStyle = statusStyles[certificate.status] || statusStyles.PENDING;
+    const certificateDate = certificate.issueDate
+        ? new Date(certificate.issueDate).toLocaleDateString()
+        : "Date not provided";
 
-            case "REJECTED":
-                return {
-                    bgcolor: "#FDECEA",
-                    color: "#D32F2F",
-                };
+    const renderCertificateMedia = (mediaState) => {
+        const { url, loading, error } = mediaState;
+        const file = certificate.media;
+        const isImage = file?.contentType?.startsWith("image/");
+        const isPdf = file?.contentType === "application/pdf";
 
-            default:
-                return {
-                    bgcolor: "#FFF8E1",
-                    color: "#ED6C02",
-                };
-        }
+        return (
+            <Stack spacing={1.25}>
+                <Box
+                    sx={{
+                        minHeight: 112,
+                        overflow: "hidden",
+                        borderRadius: "20px 8px 20px 8px",
+                        border: "1px solid",
+                        borderColor: "divider",
+                        bgcolor: "rgba(8,123,109,.045)",
+                    }}
+                >
+                    {loading ? (
+                        <Box sx={{ minHeight: 112, display: "grid", placeItems: "center" }}>
+                            <Typography variant="body2" color="text.secondary">Loading certificate file…</Typography>
+                        </Box>
+                    ) : error ? (
+                        <Alert severity="error" sx={{ m: 1 }}>{error}</Alert>
+                    ) : isImage && url ? (
+                        <Box
+                            component="img"
+                            src={url}
+                            alt={`Preview of ${file.fileName}`}
+                            sx={{ display: "block", width: "100%", maxHeight: 210, objectFit: "contain", bgcolor: "background.paper" }}
+                        />
+                    ) : (
+                        <Stack direction="row" alignItems="center" spacing={1.5} sx={{ p: 2.25, minHeight: 112 }}>
+                            <Avatar sx={{ bgcolor: "rgba(8,123,109,.12)", color: "primary.main" }}>
+                                <InsertDriveFileOutlinedIcon />
+                            </Avatar>
+                            <Box sx={{ minWidth: 0 }}>
+                                <Typography fontWeight={750} noWrap>{file?.fileName || "Certificate attachment"}</Typography>
+                                <Typography variant="caption" color="text.secondary">
+                                    {isPdf ? "PDF certificate" : file?.contentType || "Attached file"}
+                                </Typography>
+                            </Box>
+                        </Stack>
+                    )}
+                </Box>
+                <Button
+                    variant="contained"
+                    startIcon={<VisibilityOutlinedIcon />}
+                    href={url || undefined}
+                    target={url ? "_blank" : undefined}
+                    rel={url ? "noopener noreferrer" : undefined}
+                    disabled={!url}
+                    fullWidth
+                    sx={{ minHeight: 46, borderRadius: 2.5, textTransform: "none", fontWeight: 750 }}
+                >
+                    View Certificate
+                </Button>
+            </Stack>
+        );
     };
 
     return (
-        <Card
-            elevation={4}
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
+        <DirectionAwareCard
+            component="article"
+            className="anits-card"
             sx={{
                 width: "100%",
                 height: "100%",
-                minHeight: 380,
-
-                display: "flex",
-                flexDirection: "column",
-
-                borderRadius: 5,
-                border: "1px solid #e5e7eb",
-                background:
-                    "linear-gradient(to bottom,#ffffff,#f8fafc)",
-
-                transition: ".3s",
-
-                "&:hover": {
-                    transform: "translateY(-4px)",
-                    boxShadow: 8,
-                },
+                borderRadius: "30px 12px 30px 12px",
+                border: "1px solid",
+                borderColor: "rgba(17,94,89,.16)",
+                background: "linear-gradient(145deg, rgba(255,255,255,.97), rgba(242,249,247,.92))",
+                boxShadow: "0 12px 32px rgba(21,70,65,.08)",
+                transition: "transform 220ms ease, box-shadow 220ms ease",
+                "&:hover": { transform: "translateY(-3px)", boxShadow: "0 20px 42px rgba(21,70,65,.14)" },
             }}
         >
-            <CardContent
-                sx={{
-                    position: "relative",
-                    overflow: "hidden",
-
-                    display: "flex",
-                    flexDirection: "column",
-                    flexGrow: 1,
-                }}
-            >
-                {/* Delete Button */}
-
-
-                {/* Header */}
-                <Box
-                    sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "flex-start",
-                        position: "relative",
-                    }}
-                >
-                    <Box>
-                        <Typography
-                            variant="overline"
-                            color="primary"
-                            fontWeight={700}
+            <CardContent sx={{ p: { xs: 2.25, sm: 2.75 }, display: "flex", flexDirection: "column", gap: 2 }}>
+                <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1.25}>
+                    <Stack direction="row" spacing={1.4} alignItems="center" sx={{ minWidth: 0 }}>
+                        <Avatar
+                            variant="rounded"
+                            sx={{ width: 48, height: 48, borderRadius: "17px 6px 17px 6px", bgcolor: "rgba(196,151,55,.15)", color: "#9a7427" }}
                         >
-                            CERTIFICATE
-                        </Typography>
-
-                        <Typography
-                            variant="h5"
-                            fontWeight={700}
-                        >
-                            {
-                                certificate.certificateName
-                            }
-                        </Typography>
-                    </Box>
-
-                    <Box
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 1,
-                        }}
-                    >
+                            <WorkspacePremiumOutlinedIcon />
+                        </Avatar>
+                        <Box sx={{ minWidth: 0 }}>
+                            <Typography variant="overline" color="primary.main" fontWeight={800} lineHeight={1.2}>
+                                VERIFIED ACHIEVEMENT
+                            </Typography>
+                            <Typography variant="h6" component="h2" fontWeight={800} lineHeight={1.25} sx={{ overflowWrap: "anywhere" }}>
+                                {certificate.certificateName}
+                            </Typography>
+                        </Box>
+                    </Stack>
+                    <Stack direction="row" alignItems="center" spacing={0.5}>
                         <Chip
+                            size="small"
                             label={certificate.status}
-                            sx={{
-                                fontWeight: 700,
-                                borderRadius: "8px",
-                                ...getStatusStyle(certificate.status),
-                            }}
+                            sx={{ fontWeight: 800, borderRadius: 1.5, color: statusStyle.color, bgcolor: statusStyle.background }}
                         />
                         {showDelete && onDelete && (
                             <IconButton
+                                aria-label={`Delete ${certificate.certificateName}`}
                                 onClick={() => setOpenDeleteOverlay(true)}
-                                sx={{
-                                    color: "#d32f2f",
-
-                                    opacity: hovered ? 1 : 0,
-
-                                    transform: hovered
-                                        ? "translateX(0)"
-                                        : "translateX(10px)",
-
-                                    transition: "all .25s ease",
-
-                                    "&:hover": {
-                                        bgcolor: "#FDECEA",
-                                    },
-                                }}
+                                color="error"
+                                size="small"
                             >
-                                <DeleteIcon />
+                                <DeleteOutlineRoundedIcon />
                             </IconButton>
                         )}
-                    </Box>
-                </Box>
+                    </Stack>
+                </Stack>
 
-                <Divider
-                    sx={{ my: 2 }}
-                />
-
-                {/* Watermark Badge */}
-                <Box
-                    sx={{
-                        position:
-                            "absolute",
-                        top: "50%",
-                        left: "50%",
-                        transform:
-                            "translate(-50%, -50%)",
-                        opacity: 0.10,
-                        zIndex: 0,
-                        pointerEvents:
-                            "none",
-                    }}
-                >
-                    <WorkspacePremium
-                        sx={{
-                            fontSize: 220,
-                            color: "#f4c430",
-                        }}
-                    />
-                </Box>
-
-                {/* Content */}
-                <Box
-                    sx={{
-                        position:
-                            "relative",
-                        zIndex: 1,
-                    }}
-                >
-                    <Box sx={{ mt: 2 }}>
-
-                        <Box
-                            sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                mb: 2,
-                            }}
-                        >
-                            <Typography
-                                sx={{
-                                    width: 120,
-                                    fontWeight: 700,
-                                }}
-                            >
-                                Issued By
-                            </Typography>
-
-                            <Typography sx={{ mx: 2, fontWeight: 700 }}>
-                                :
-                            </Typography>
-
-                            <Typography color="text.secondary">
-                                {certificate.provider}
-                            </Typography>
-                        </Box>
-
-                        <Box
-                            sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                mb: 2,
-                            }}
-                        >
-                            <Typography
-                                sx={{
-                                    width: 120,
-                                    fontWeight: 700,
-                                }}
-                            >
-                                Type
-                            </Typography>
-
-                            <Typography sx={{ mx: 2, fontWeight: 700 }}>
-                                :
-                            </Typography>
-
-                            <Typography color="text.secondary">
-                                {certificate.certificateType}
-                            </Typography>
-                        </Box>
-
-                        <Box
-                            sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                mb: 2,
-                            }}
-                        >
-                            <Typography
-                                sx={{
-                                    width: 120,
-                                    fontWeight: 700,
-                                }}
-                            >
-                                Issue Date
-                            </Typography>
-
-                            <Typography sx={{ mx: 2, fontWeight: 700 }}>
-                                :
-                            </Typography>
-
-                            <Typography color="text.secondary">
-                                {new Date(certificate.issueDate).toLocaleDateString()}
-                            </Typography>
-                        </Box>
-
-                    </Box>
-
-                    {/* Skills */}
-                    <Typography
-                        variant="subtitle2"
-                        fontWeight={600}
-                        mt={2}
-                        mb={1.5}
-                    >
-                        Skills Earned:
+                <Divider />
+                <Stack spacing={0.8}>
+                    <Typography variant="body2" color="text.secondary">
+                        <Box component="span" sx={{ fontWeight: 750, color: "text.primary" }}>Issued by </Box>
+                        {certificate.provider || "Provider not provided"}
                     </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        <Box component="span" sx={{ fontWeight: 750, color: "text.primary" }}>Credential </Box>
+                        {certificate.certificateType || "Certificate"}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        <Box component="span" sx={{ fontWeight: 750, color: "text.primary" }}>Issued </Box>
+                        {certificateDate}
+                    </Typography>
+                </Stack>
 
-                    <Box
-                        sx={{
-                            mt: 1,
-                            mb: 4,          // <-- View button ki gap
-                            maxHeight: 80,  // <-- Fixed height
-                            overflowY: "auto",
-                            pr: 0.5,
-
-                            "&::-webkit-scrollbar": {
-                                width: 5,
-                            },
-
-                            "&::-webkit-scrollbar-thumb": {
-                                background: "#d6d6d6",
-                                borderRadius: 10,
-                            },
-
-                            "&::-webkit-scrollbar-track": {
-                                background: "transparent",
-                            },
-                        }}
-                    >
-                        <Stack
-                            direction="row"
-                            spacing={1}
-                            flexWrap="wrap"
-                            useFlexGap
-                        >
-                            {certificate.skills?.map((skill) => (
-                                <Chip
-                                    key={skill.id}
-                                    label={skill.name}
-                                    size="small"
-                                    variant="outlined"
-                                />
+                {certificate.skills?.length > 0 && (
+                    <Box>
+                        <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 1 }}>Skills earned</Typography>
+                        <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                            {certificate.skills.map((skill) => (
+                                <Chip key={skill.id} label={skill.name} size="small" variant="outlined" sx={{ borderRadius: 1.5 }} />
                             ))}
                         </Stack>
                     </Box>
-
-                    {/* View Certificate */}
-                    <Box
-                        sx={{
-                            mt: "auto",
-                            pt: 2,
-                        }}
-                    >
-                        <Button
-                            variant="contained"
-                            startIcon={<Visibility />}
-                            href={certificate.certificateUrl}
-                            target="_blank"
-                            fullWidth
-                            sx={{
-                                height: 52,
-                                borderRadius: 3,
-                                textTransform: "none",
-                                fontSize: 16,
-                                fontWeight: 700,
-
-                                boxShadow: "0 8px 20px rgba(25,118,210,.25)",
-
-                                transition: ".3s",
-
-                                "&:hover": {
-                                    transform: "translateY(-2px)",
-                                    boxShadow: "0 12px 24px rgba(25,118,210,.35)",
-                                },
-                            }}
-                        >
-                            View Certificate
-                        </Button>
-                    </Box>
-
-                    {showActions &&
-                        certificate.status === "PENDING" && (
-                            <Stack
-                                direction="row"
-                                spacing={3}
-                                justifyContent="center"
-                                sx={{ mt: 2 }}
-                            >
-                                <IconButton
-                                    onClick={() =>
-                                        onApprove?.(certificate.id)
-                                    }
-                                    sx={{
-                                        bgcolor: "#E8F5E9",
-
-                                        "&:hover": {
-                                            bgcolor: "#C8E6C9",
-                                            transform: "scale(1.08)",
-                                        },
-
-                                        transition: ".25s",
-                                    }}
-                                >
-                                    <CheckCircleIcon
-                                        color="success"
-                                        fontSize="large"
-                                    />
-                                </IconButton>
-
-                                <IconButton
-                                    onClick={() =>
-                                        onReject?.(certificate.id)
-                                    }
-                                    sx={{
-                                        bgcolor: "#FDECEA",
-
-                                        "&:hover": {
-                                            bgcolor: "#F8D7DA",
-                                            transform: "scale(1.08)",
-                                        },
-
-                                        transition: ".25s",
-                                    }}
-                                >
-                                    <CancelIcon
-                                        color="error"
-                                        fontSize="large"
-                                    />
-                                </IconButton>
-                            </Stack>
-                        )}
-
-                    {/* Footer */}
-
-                </Box>
-                {openDeleteOverlay && (
-                    <Box
-                        sx={{
-                            position: "absolute",
-                            inset: 0,
-                            bgcolor: "rgba(255,255,255,0.88)",
-                            backdropFilter: "blur(6px)",
-                            zIndex: 20,
-
-                            display: "flex",
-                            justifyContent: "center",
-                            alignItems: "center",
-
-                            animation: "fadeIn .25s ease",
-
-                            "@keyframes fadeIn": {
-                                from: {
-                                    opacity: 0,
-                                },
-                                to: {
-                                    opacity: 1,
-                                },
-                            },
-                        }}
-                    >
-                        <Box
-                            sx={{
-                                bgcolor: "white",
-                                borderRadius: 4,
-                                p: 3,
-                                width: "82%",
-                                textAlign: "center",
-                                boxShadow: 6,
-
-                                animation: "popup .25s ease",
-
-                                "@keyframes popup": {
-                                    from: {
-                                        opacity: 0,
-                                        transform: "scale(.9)",
-                                    },
-                                    to: {
-                                        opacity: 1,
-                                        transform: "scale(1)",
-                                    },
-                                },
-                            }}
-                        >
-                            <Typography
-                                variant="h6"
-                                fontWeight={700}
-                            >
-                                Delete Certificate?
-                            </Typography>
-
-                            <Typography
-                                color="text.secondary"
-                                sx={{
-                                    mt: 1,
-                                    mb: 3,
-                                }}
-                            >
-                                This action cannot be undone.
-                            </Typography>
-
-                            <Stack
-                                direction="row"
-                                spacing={2}
-                            >
-                                <Button
-                                    fullWidth
-                                    variant="outlined"
-                                    onClick={() =>
-                                        setOpenDeleteOverlay(false)
-                                    }
-                                >
-                                    Cancel
-                                </Button>
-
-                                <Button
-                                    fullWidth
-                                    color="error"
-                                    variant="contained"
-                                    onClick={() => {
-                                        onDelete(certificate.id);
-                                        setOpenDeleteOverlay(false);
-                                    }}
-                                >
-                                    Delete
-                                </Button>
-                            </Stack>
-                        </Box>
-                    </Box>
                 )}
 
+                {certificate.media?.url ? (
+                    <AuthenticatedAttachmentMedia src={certificate.media.url}>
+                        {renderCertificateMedia}
+                    </AuthenticatedAttachmentMedia>
+                ) : (
+                    <Button
+                        variant="contained"
+                        startIcon={<VisibilityOutlinedIcon />}
+                        href={certificate.certificateUrl || undefined}
+                        target={certificate.certificateUrl ? "_blank" : undefined}
+                        rel={certificate.certificateUrl ? "noopener noreferrer" : undefined}
+                        disabled={!certificate.certificateUrl}
+                        fullWidth
+                        sx={{ minHeight: 46, borderRadius: 2.5, textTransform: "none", fontWeight: 750 }}
+                    >
+                        View Certificate
+                    </Button>
+                )}
+
+                {showActions && certificate.status === "PENDING" && (
+                    <Stack direction="row" spacing={1.25}>
+                        <Button
+                            fullWidth
+                            variant="outlined"
+                            color="success"
+                            startIcon={<CheckCircleIcon />}
+                            onClick={() => onApprove?.(certificate.id)}
+                            sx={{ borderRadius: 2, fontWeight: 750 }}
+                        >
+                            Approve
+                        </Button>
+                        <Button
+                            fullWidth
+                            variant="outlined"
+                            color="error"
+                            startIcon={<CancelIcon />}
+                            onClick={() => onReject?.(certificate.id)}
+                            sx={{ borderRadius: 2, fontWeight: 750 }}
+                        >
+                            Reject
+                        </Button>
+                    </Stack>
+                )}
             </CardContent>
-        </Card>
+
+            <Dialog open={openDeleteOverlay} onClose={() => setOpenDeleteOverlay(false)}>
+                <DialogTitle>Delete certificate?</DialogTitle>
+                <DialogContent>
+                    <Typography color="text.secondary">This action cannot be undone.</Typography>
+                </DialogContent>
+                <DialogActions sx={{ p: 2 }}>
+                    <Button onClick={() => setOpenDeleteOverlay(false)}>Cancel</Button>
+                    <Button
+                        color="error"
+                        variant="contained"
+                        onClick={() => {
+                            onDelete(certificate.id);
+                            setOpenDeleteOverlay(false);
+                        }}
+                    >
+                        Delete
+                    </Button>
+                </DialogActions>
+            </Dialog>
+        </DirectionAwareCard>
     );
 };
 

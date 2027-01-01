@@ -72,6 +72,7 @@ public class StudentProfileResponse {
     private String githubLink;
     private String linkedinLink;
     private String resumeUrl;
+    private String portfolioLink;
 
     /* =========================
        Placement Details

@@ -2,6 +2,8 @@ package com.college.placement.controller;
 
 import com.college.placement.dto.request.NewsRequest;
 import com.college.placement.dto.response.NewsResponse;
+import com.college.placement.dto.response.MediaAttachmentUploadResponse;
+import com.college.placement.service.CloudMediaAttachmentService;
 import com.college.placement.service.NewsService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,9 +14,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.nio.charset.StandardCharsets;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -37,6 +46,30 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class NewsController {
 
     private final NewsService newsService;
+    private final CloudMediaAttachmentService cloudMediaAttachmentService;
+
+    @PostMapping("/media")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COORDINATOR')")
+    public ResponseEntity<MediaAttachmentUploadResponse> uploadNoticeMedia(
+            @RequestParam("file") MultipartFile file) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(cloudMediaAttachmentService.uploadNotice(file));
+    }
+
+    @GetMapping("/{id}/media")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COORDINATOR', 'STUDENT')")
+    public ResponseEntity<org.springframework.core.io.Resource> getNoticeMedia(
+            @PathVariable("id") Long id) {
+        newsService.getNewsById(id);
+        CloudMediaAttachmentService.MediaContent media = cloudMediaAttachmentService.loadNoticeMedia(id);
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(media.contentType()))
+            .cacheControl(CacheControl.noStore())
+            .header(HttpHeaders.CONTENT_DISPOSITION,
+                ContentDisposition.inline().filename(media.fileName(), StandardCharsets.UTF_8).build().toString())
+            .header("X-Content-Type-Options", "nosniff")
+            .body(media.resource());
+    }
 
     // ============================================================
     // CREATE NEWS

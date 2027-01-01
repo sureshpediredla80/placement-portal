@@ -9,17 +9,19 @@ import {
   Chip,
   Divider,
   Grid,
+  LinearProgress,
+  Skeleton,
   Stack,
   Typography,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import WorkOutlineIcon from "@mui/icons-material/WorkOutlineOutlined";
 import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
 import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
-import AppLoader from "../../../components/common/AppLoader";
 import AppSnackbar from "../../../components/common/AppSnackbar";
+import MotionAvatar from "../../../components/motion/MotionAvatar";
+import SpringButton from "../../../components/motion/SpringButton";
 import { getCompanyById } from "../api/companyApi";
 import { applyToCompany } from "../../applications/api/applicationApi";
 
@@ -74,7 +76,34 @@ const StudentCompanyDetailsPage = () => {
     }
   };
 
-  if (loading) return <AppLoader message="Loading company details..." />;
+  if (loading) {
+    return (
+      <Box className="anits-page" aria-busy="true">
+        <Card className="anits-card">
+          <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <MotionAvatar
+                variant="rounded"
+                layoutId={`company-avatar-${id}`}
+                sx={{ width: 64, height: 64, bgcolor: "primary.main", fontWeight: 800, borderRadius: 3 }}
+              >
+                C
+              </MotionAvatar>
+              <Box sx={{ flex: 1 }}>
+                <Skeleton width="42%" height={38} />
+                <Skeleton width="28%" height={28} />
+              </Box>
+            </Stack>
+            <Skeleton sx={{ mt: 3 }} height={72} />
+          </CardContent>
+        </Card>
+        <LinearProgress sx={{ mt: 2, borderRadius: 99 }} />
+        <Typography role="status" variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+          Loading company details...
+        </Typography>
+      </Box>
+    );
+  }
   if (error) return <Alert severity="error" action={<Button onClick={() => navigate(-1)}>Go back</Button>}>{error}</Alert>;
   if (!company) return <Alert severity="warning">Company not found.</Alert>;
 
@@ -91,15 +120,19 @@ const StudentCompanyDetailsPage = () => {
         <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", md: "center" }} spacing={2}>
             <Stack direction="row" spacing={2} alignItems="center">
-              <Box sx={{ width: 64, height: 64, borderRadius: 3, display: "grid", placeItems: "center", bgcolor: "rgba(23,105,170,.09)", color: "primary.main", flexShrink: 0 }}>
-                <BusinessOutlinedIcon sx={{ fontSize: 34 }} />
-              </Box>
+              <MotionAvatar
+                variant="rounded"
+                layoutId={`company-avatar-${company.id}`}
+                sx={{ width: 64, height: 64, bgcolor: "primary.main", color: "primary.contrastText", fontWeight: 800, fontSize: 28, borderRadius: 3, flexShrink: 0 }}
+              >
+                {company.companyName?.[0]?.toUpperCase() || "C"}
+              </MotionAvatar>
               <Box>
                 <Typography variant="h4" sx={{ fontSize: { xs: "1.65rem", md: "2.15rem" } }}>{company.companyName}</Typography>
                 <Typography variant="subtitle1" color="text.secondary" sx={{ mt: 0.5 }}>{company.roleOffered}</Typography>
               </Box>
             </Stack>
-            <Button
+            <SpringButton
               variant="contained"
               size="large"
               onClick={handleApply}
@@ -107,7 +140,7 @@ const StudentCompanyDetailsPage = () => {
               sx={{ minWidth: { xs: "100%", md: 180 } }}
             >
               {applying ? "Submitting..." : applied ? "Applied" : "Apply now"}
-            </Button>
+            </SpringButton>
           </Stack>
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 2.5 }}>
             <Chip icon={<CurrencyRupeeIcon />} label={packageRange} color="success" variant="outlined" />

@@ -37,7 +37,7 @@ public class PublicStudentProfileService {
         if (!owner && profile.getProfileVisibility() == ProfileVisibility.CONNECTIONS && !connected) {
             throw new ResourceNotFoundException("Public student profile not found.");
         }
-        return map(profile);
+        return map(profile, true);
     }
 
     @Transactional(readOnly = true)
@@ -51,10 +51,10 @@ public class PublicStudentProfileService {
         String normalizedName = name == null || name.isBlank() ? null : name.trim();
         return studentProfileRepository
             .discoverStudents(normalizedName, branchId, year, graduationYear, pageable)
-            .map(this::map);
+            .map(profile -> map(profile, false));
     }
 
-    private PublicStudentProfileResponse map(StudentProfile profile) {
+    private PublicStudentProfileResponse map(StudentProfile profile, boolean includeContactLinks) {
         return PublicStudentProfileResponse.builder()
             .id(profile.getId())
             .fullName(profile.getUser().getFullName())
@@ -72,6 +72,9 @@ public class PublicStudentProfileService {
             .coverImageUrl(profile.getCoverImageUrl())
             .githubLink(profile.getGithubLink())
             .linkedinLink(profile.getLinkedinLink())
+            .personalEmail(includeContactLinks ? profile.getPersonalEmail() : null)
+            .resumeUrl(includeContactLinks ? profile.getResumeUrl() : null)
+            .portfolioLink(includeContactLinks ? profile.getPortfolioLink() : null)
             .skills(profile.getSkills().stream()
                 .map(skill -> SkillResponse.builder()
                     .id(skill.getId())

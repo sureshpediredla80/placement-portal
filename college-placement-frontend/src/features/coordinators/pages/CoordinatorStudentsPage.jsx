@@ -278,7 +278,7 @@ const CoordinatorStudentsPage = () => {
             <CoordinatorPageHeader
                 eyebrow="STUDENT OPERATIONS"
                 title="Student directory"
-                subtitle="Search, review and manage students according to coordinator permissions."
+                subtitle="Review and manage students across the departments assigned to your placement coordinator account."
                 chips={[
                     { label: `${totalElements} students`, color: "primary" },
                 ]}

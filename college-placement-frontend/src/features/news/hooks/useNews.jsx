@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getNews } from "../api/newsApi";
 
 const useNews = (
@@ -10,52 +10,40 @@ const useNews = (
         useState([]);
 
     const [loading, setLoading] =
-        useState(false);
+        useState(true);
+    const [error, setError] =
+        useState("");
 
-
-
-    const fetchNews =
-        async () => {
-
-            try {
-
-                setLoading(true);
-
-                const data =
-                    await getNews(
-                        page,
-                        size
-                    );
-
-                setNews(
-                    data.content
-                );
-
-
-
-            } catch (error) {
-
-                console.error(
-                    error
-                );
-
-            } finally {
-
-                setLoading(false);
-
+    const fetchNews = useCallback(async () => {
+        setLoading(true);
+        setError("");
+        try {
+            const data = await getNews(page, size);
+            if (!Array.isArray(data?.content)) {
+                throw new Error("The notice-board response was not in the expected format.");
             }
-        };
+            setNews(data.content);
+        } catch (fetchError) {
+            console.error(fetchError);
+            setError(
+                fetchError.response?.data?.message ||
+                    fetchError.message ||
+                    "Unable to load campus notices."
+            );
+        } finally {
+            setLoading(false);
+        }
+    }, [page, size]);
 
     useEffect(() => {
-
-        fetchNews();
-
-    }, [page, size]);
+        const timeoutId = window.setTimeout(fetchNews, 0);
+        return () => window.clearTimeout(timeoutId);
+    }, [fetchNews]);
 
     return {
         news,
         loading,
-
+        error,
         fetchNews,
     };
 };

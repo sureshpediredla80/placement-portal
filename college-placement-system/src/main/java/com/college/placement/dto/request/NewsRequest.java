@@ -17,4 +17,6 @@ public class NewsRequest {
 
     @NotBlank(message = "Category is required")
     private String category;
+
+    private Long mediaAttachmentId;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import {
   Alert,
   Box,
@@ -129,22 +130,24 @@ const StudentCompaniesPage = () => {
         <MenuItem selected={searchType === "role"} onClick={() => { setSearchType("role"); setPage(0); setAnchorEl(null); }}>Search by role</MenuItem>
       </Menu>
 
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-      {loading ? (
-        <LinearProgress sx={{ mb: 2, borderRadius: 99 }} />
-      ) : companies.length === 0 ? (
-        <AppEmptyState
-          message={debouncedSearch ? "No company drives match your search." : "No company drives are available for this view."}
-        />
-      ) : (
-        <Grid container spacing={2}>
-          {companies.map((company) => (
-            <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={company.id}>
-              <CompanyCard company={company} status={filter === "eligible" ? "ELIGIBLE" : filter === "expired" ? "EXPIRED" : "ACTIVE"} />
-            </Grid>
-          ))}
-        </Grid>
-      )}
+      <motion.div layout transition={{ type: "spring", stiffness: 360, damping: 36 }}>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        {loading ? (
+          <LinearProgress sx={{ mb: 2, borderRadius: 99 }} />
+        ) : companies.length === 0 ? (
+          <AppEmptyState
+            message={debouncedSearch ? "No company drives match your search." : "No company drives are available for this view."}
+          />
+        ) : (
+          <Grid container spacing={2} className="anits-stagger">
+            {companies.map((company) => (
+              <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={company.id}>
+                <CompanyCard company={company} status={filter === "eligible" ? "ELIGIBLE" : filter === "expired" ? "EXPIRED" : "ACTIVE"} />
+              </Grid>
+            ))}
+          </Grid>
+        )}
+      </motion.div>
       <AppPagination
         page={page + 1}
         totalPages={totalPages}

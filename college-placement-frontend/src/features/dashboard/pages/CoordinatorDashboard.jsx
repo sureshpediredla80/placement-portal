@@ -53,7 +53,7 @@ const CoordinatorDashboard = () => {
           setSessions(sessionData.content || []);
         }
       } catch (err) {
-        if (active) setError(err.response?.data?.message || err.message || "Unable to load coordinator dashboard.");
+        if (active) setError(err.response?.data?.message || err.message || "Unable to load the placement coordinator dashboard.");
       } finally {
         if (active) setLoading(false);
       }
@@ -80,7 +80,7 @@ const CoordinatorDashboard = () => {
     <Box className="anits-page">
       <CoordinatorPageHeader
         eyebrow="PLACEMENT OPERATIONS"
-        title="Coordinator workspace"
+        title="Placement Coordinator workspace"
         subtitle={`Branch: ${dashboard?.branchName || "Loading branch information"}`}
         action={
           <Button variant="contained" startIcon={<AddCircleOutlineOutlined />} onClick={() => navigate(ROUTES.COORDINATOR_COMPANIES)}>
@@ -91,7 +91,7 @@ const CoordinatorDashboard = () => {
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {loading ? <LinearProgress sx={{ mb: 3 }} /> : (
         <>
-          <Grid container spacing={2.5} sx={{ mb: 3 }}>
+          <Grid container spacing={2.5} className="anits-stagger" sx={{ mb: 3 }}>
             <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
               <CoordinatorMetricCard icon={<SchoolOutlined />} label="REGISTERED STUDENTS" value={total} helper={`${studentStats.eligibleStudents || 0} currently eligible`} />
             </Grid>
@@ -124,7 +124,7 @@ const CoordinatorDashboard = () => {
                           <XAxis dataKey="name" />
                           <YAxis allowDecimals={false} />
                           <Tooltip />
-                          <Bar dataKey="value" fill="#1769AA" radius={[8, 8, 0, 0]} />
+                          <Bar dataKey="value" fill="#087B6D" radius={[8, 8, 0, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     </Box>
@@ -147,14 +147,18 @@ const CoordinatorDashboard = () => {
                   </Stack>
                   {sessions.length === 0 ? (
                     <Typography variant="body2" color="text.secondary" sx={{ py: 3 }}>No upcoming sessions are scheduled.</Typography>
-                  ) : sessions.map((session) => (
-                    <Box key={session.id} sx={{ p: 1.5, mb: 1, border: "1px solid", borderColor: "divider", borderRadius: 2.5 }}>
-                      <Typography variant="subtitle2">{session.title}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {session.sessionDate ? new Date(session.sessionDate).toLocaleString() : "Date not available"} • {session.speakerName || "Speaker not specified"}
-                      </Typography>
+                  ) : (
+                    <Box className="anits-stagger">
+                      {sessions.map((session) => (
+                        <Box key={session.id} sx={{ p: 1.5, mb: 1, border: "1px solid", borderColor: "divider", borderRadius: 2.5 }}>
+                          <Typography variant="subtitle2">{session.title}</Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {session.sessionDate ? new Date(session.sessionDate).toLocaleString() : "Date not available"} • {session.speakerName || "Speaker not specified"}
+                          </Typography>
+                        </Box>
+                      ))}
                     </Box>
-                  ))}
+                  )}
                 </CardContent>
               </Card>
             </Grid>
@@ -163,7 +167,7 @@ const CoordinatorDashboard = () => {
               <Card className="anits-card" sx={{ mb: 2.5 }}>
                 <CardContent>
                   <Typography variant="h6" sx={{ mb: 1.5 }}>Quick actions</Typography>
-                  <Stack spacing={1}>
+                  <Stack spacing={1} className="anits-stagger">
                     {[
                       [<BusinessOutlined />, "Manage companies", ROUTES.COORDINATOR_COMPANIES],
                       [<SchoolOutlined />, "View students", ROUTES.COORDINATOR_STUDENTS],
@@ -184,8 +188,8 @@ const CoordinatorDashboard = () => {
                   <Stack spacing={1.25} sx={{ mt: 1.5 }}>
                     <Typography variant="body2"><strong>{companyStats.totalCompanies || 0}</strong> total companies</Typography>
                     <Typography variant="body2"><strong>{sessionStats.upcomingSessions || 0}</strong> upcoming sessions</Typography>
-                    <Typography variant="body2"><strong>{topicStats.totalTopics || 0}</strong> learning topics</Typography>
-                    <Typography variant="body2"><strong>{topicStats.branchTopics || 0}</strong> branch topics</Typography>
+                    <Typography variant="body2"><strong>{topicStats.totalTopics || 0}</strong> learning resources</Typography>
+                    <Typography variant="body2"><strong>{topicStats.branchTopics || 0}</strong> branch learning resources</Typography>
                   </Stack>
                 </CardContent>
               </Card>

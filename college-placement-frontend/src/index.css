@@ -4,10 +4,22 @@
   padding: 0;
 }
 
+:root {
+  color-scheme: light;
+  --campus-ink: #173536;
+  --campus-teal: #087B6D;
+  --campus-border: rgba(26, 76, 72, 0.12);
+  --campus-glass: rgba(255, 255, 255, 0.82);
+}
+
 body {
   font-family: 'Inter', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
-  background-color: #F4F7FB;
-  color: #172033;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(123, 197, 164, 0.13), transparent 36rem),
+    radial-gradient(ellipse at 100% 12%, rgba(238, 192, 112, 0.10), transparent 32rem),
+    #F3F8F6;
+  background-attachment: fixed;
+  color: var(--campus-ink);
   overflow-x: hidden;
 }
 
@@ -18,23 +30,22 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #EDF2F7;
+  background: #EAF1EE;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #BCC8D6;
+  background: #B8CBC5;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #91AAA2;
 }
 
 .anits-page {
   width: 100%;
   max-width: 1440px;
   margin-inline: auto;
-  animation: anits-page-enter 420ms cubic-bezier(.22,.61,.36,1) both;
 }
 
 .anits-page-header {
@@ -44,33 +55,49 @@ body {
   gap: 16px;
   margin-bottom: 24px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #E5EAF1;
+  border-bottom: 1px solid var(--campus-border);
 }
 
 .anits-card {
-  border: 1px solid #E7ECF3;
+  border: 1px solid var(--campus-border);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.055);
-  animation: anits-card-enter 380ms cubic-bezier(.22,.61,.36,1) both;
+  background: var(--campus-glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 8px 24px rgba(20, 62, 58, 0.055);
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
-.anits-card:hover {
-  transform: translateY(-3px);
-  border-color: #D3DFEA;
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.09);
+.anits-glass {
+  background: var(--campus-glass);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 18px 48px rgba(20, 62, 58, 0.10);
 }
 
-@keyframes anits-page-enter {
-  from { opacity: 0; transform: translateY(10px); }
+@media (hover: hover) and (pointer: fine) {
+  .anits-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(8, 123, 109, 0.22);
+    box-shadow: 0 14px 34px rgba(20, 62, 58, 0.09);
+  }
+}
+
+.anits-stagger > * {
+  animation: anits-stagger-enter 300ms cubic-bezier(.22,.61,.36,1) both;
+}
+
+.anits-stagger > :nth-child(1) { animation-delay: 0ms; }
+.anits-stagger > :nth-child(2) { animation-delay: 32ms; }
+.anits-stagger > :nth-child(3) { animation-delay: 64ms; }
+.anits-stagger > :nth-child(4) { animation-delay: 96ms; }
+.anits-stagger > :nth-child(5) { animation-delay: 128ms; }
+.anits-stagger > :nth-child(n + 6) { animation-delay: 0ms; }
+
+@keyframes anits-stagger-enter {
+  from { opacity: 0; transform: translateY(9px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes anits-card-enter {
-  from { opacity: 0; transform: translateY(14px) scale(.992); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -79,5 +106,13 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .anits-stagger > * {
+    animation-delay: 0ms !important;
+  }
+
+  .anits-card:hover {
+    transform: none;
   }
 }

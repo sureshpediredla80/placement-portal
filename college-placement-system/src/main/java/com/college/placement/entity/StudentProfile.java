@@ -150,6 +150,9 @@ public class StudentProfile {
     @Column(name = "resume_url", length = 255)
     private String resumeUrl;
 
+    @Column(name = "portfolio_link", length = 255)
+    private String portfolioLink;
+
     @Column(name = "professional_headline", length = 160)
     private String professionalHeadline;
 

@@ -42,6 +42,7 @@ public class NewsService {
 
     private final NewsRepository newsRepository;
     private final UserRepository userRepository;
+    private final CloudMediaAttachmentService cloudMediaAttachmentService;
 
     /**
      * Constructs a {@code NewsService} with all required repositories.
@@ -50,9 +51,11 @@ public class NewsService {
      * @param userRepository repository for {@link User} lookup operations
      */
     public NewsService(NewsRepository newsRepository,
-                       UserRepository userRepository) {
+                       UserRepository userRepository,
+                       CloudMediaAttachmentService cloudMediaAttachmentService) {
         this.newsRepository = newsRepository;
         this.userRepository = userRepository;
+        this.cloudMediaAttachmentService = cloudMediaAttachmentService;
     }
 
     // ============================================================
@@ -93,6 +96,7 @@ public class NewsService {
                 .build();
 
         News saved = newsRepository.save(news);
+        cloudMediaAttachmentService.attachNotice(request.getMediaAttachmentId(), saved, creator.getId());
         log.info("News created successfully with id: {}", saved.getId());
 
         return mapToNewsResponse(saved);
@@ -127,6 +131,13 @@ public class NewsService {
         existing.setTitle(request.getTitle().trim());
         existing.setDescription(request.getDescription().trim());
         existing.setCategory(request.getCategory().trim());
+        if (request.getMediaAttachmentId() != null) {
+            if (cloudMediaAttachmentService.getNoticeMedia(newsId) != null) {
+                throw new BadRequestException("This notice already has an attachment.");
+            }
+            cloudMediaAttachmentService.attachNotice(
+                request.getMediaAttachmentId(), existing, resolveCurrentUserId());
+        }
 
         News updated = newsRepository.save(existing);
         log.info("News with id: {} updated successfully.", updated.getId());
@@ -153,6 +164,7 @@ public class NewsService {
 
         News news = findNewsById(newsId);
 
+        cloudMediaAttachmentService.deleteNoticeMedia(newsId);
         newsRepository.delete(news);
 
         log.info("News with id: {} deleted successfully.", newsId);
@@ -280,6 +292,15 @@ public class NewsService {
                 .category(news.getCategory())
                 .createdBy(createdByResponse)
                 .createdAt(news.getCreatedAt())
+                .media(cloudMediaAttachmentService.getNoticeMedia(news.getId()))
                 .build();
+    }
+
+    private Long resolveCurrentUserId() {
+        String currentUserEmail = resolveCurrentUserEmail();
+        return userRepository.findByEmail(currentUserEmail)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Authenticated user not found with email: " + currentUserEmail))
+            .getId();
     }
 }

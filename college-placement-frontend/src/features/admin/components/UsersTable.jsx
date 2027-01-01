@@ -43,6 +43,11 @@ import {
         top: 0,
         zIndex: 1,
     };
+    const getRoleLabel = (role) => (
+        role === "ROLE_COORDINATOR"
+            ? "Placement Coordinator"
+            : (role || "").replace("ROLE_", "")
+    );
 
     return (
         <TableContainer
@@ -106,13 +111,7 @@ import {
                                 </TableCell>
 
                                 <TableCell>
-                                    {
-                                        user.role
-                                            .replace(
-                                                "ROLE_",
-                                                ""
-                                            )
-                                    }
+                                    {getRoleLabel(user.role)}
                                 </TableCell>
 
                                 <TableCell>

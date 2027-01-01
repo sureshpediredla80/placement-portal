@@ -6,7 +6,7 @@ import AdminMetricCard from "../components/AdminMetricCard";
 import { getAdminDashboard } from "../../dashboard/api/dashboardApi";
 import { getAllCompanies, getApplications } from "../../coordinators/api/coordinatorApi";
 
-const COLORS = ["#1769AA", "#2E7D62", "#C84C4C", "#C58A2B"];
+const COLORS = ["#087B6D", "#2E7D5B", "#C84C4C", "#D7952E"];
 
 const AdminAnalyticsPage = () => {
   const [dashboard, setDashboard] = useState(null);
@@ -55,12 +55,12 @@ const AdminAnalyticsPage = () => {
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {loading ? <LinearProgress /> : (
         <>
-          <Grid container spacing={2.5} sx={{ mb: 3 }}>
+          <Grid container spacing={2.5} className="anits-stagger" sx={{ mb: 3 }}>
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <AdminMetricCard label="STUDENTS" value={dashboard?.totalStudents ?? 0} helper="Registered student accounts" />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <AdminMetricCard label="COORDINATORS" value={dashboard?.totalCoordinators ?? 0} helper="Placement coordinators" color="success.main" />
+              <AdminMetricCard label="PLACEMENT COORDINATORS" value={dashboard?.totalCoordinators ?? 0} helper="Placement coordinators" color="success.main" />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <AdminMetricCard label="COMPANIES" value={companies.length} helper="Loaded company records" color="secondary.main" />
@@ -86,7 +86,7 @@ const AdminAnalyticsPage = () => {
                           <XAxis dataKey="name" />
                           <YAxis allowDecimals={false} />
                           <Tooltip />
-                          <Bar dataKey="value" fill="#1769AA" radius={[8, 8, 0, 0]} />
+                          <Bar dataKey="value" fill="#087B6D" radius={[8, 8, 0, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     </Box>

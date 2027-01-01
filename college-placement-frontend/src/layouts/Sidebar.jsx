@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   Drawer,
+  SwipeableDrawer,
   List,
   ListItemButton,
   ListItemIcon,
@@ -15,6 +16,7 @@ import {
   Stack,
   Chip,
 } from "@mui/material";
+import { motion } from "framer-motion";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import EmojiEventsOutlinedIcon from "@mui/icons-material/EmojiEventsOutlined";
@@ -38,6 +40,7 @@ import { ROLES } from "../constants/roles";
 import { ROUTES } from "../constants/routes";
 import { useAuthContext } from "../hooks/useAuthContext";
 import { getInitials } from "../utils/helpers";
+import BrandLockup from "../components/common/BrandLockup";
 
 const DRAWER_WIDTH = 248;
 
@@ -46,11 +49,11 @@ const MENUS = {
     { label: "Dashboard", icon: <Dashboard />, path: ROUTES.ADMIN_DASHBOARD },
     { label: "Users", icon: <AdminPanelSettings />, path: ROUTES.ADMIN_USERS },
     { label: "Students", icon: <School />, path: ROUTES.ADMIN_STUDENTS },
-    { label: "Coordinators", icon: <People />, path: ROUTES.ADMIN_COORDINATORS },
+    { label: "Placement Coordinators", icon: <People />, path: ROUTES.ADMIN_COORDINATORS },
     { label: "Company Drives", icon: <Business />, path: ROUTES.ADMIN_COMPANIES },
     { label: "Applications", icon: <Assignment />, path: ROUTES.ADMIN_APPLICATIONS },
     { label: "Certificates", icon: <CardMembership />, path: ROUTES.ADMIN_CERTIFICATES },
-    { label: "Topics", icon: <MenuBook />, path: ROUTES.ADMIN_TOPICS },
+    { label: "Learning Oversight", icon: <MenuBook />, path: ROUTES.ADMIN_TOPICS },
     { label: "Sessions", icon: <EventNote />, path: ROUTES.ADMIN_SESSIONS },
     { label: "Notice Board", icon: <Newspaper />, path: ROUTES.ADMIN_NEWS },
     { label: "Branches", icon: <AccountTree />, path: ROUTES.ADMIN_BRANCHES },
@@ -64,7 +67,7 @@ const MENUS = {
     { label: "Dashboard", icon: <Dashboard />, path: ROUTES.COORDINATOR_DASHBOARD },
     { label: "Campus Community", icon: <ForumOutlinedIcon />, path: ROUTES.COORDINATOR_COMMUNITY },
     { label: "Students", icon: <School />, path: ROUTES.COORDINATOR_STUDENTS },
-    { label: "Topics", icon: <TopicIcon />, path: ROUTES.COORDINATOR_TOPICS },
+    { label: "Learning Programs", icon: <TopicIcon />, path: ROUTES.COORDINATOR_TOPICS },
     { label: "Company Drives", icon: <Business />, path: ROUTES.COORDINATOR_COMPANIES },
     { label: "Applications", icon: <Assignment />, path: ROUTES.COORDINATOR_APPLICATIONS },
     { label: "Certificates", icon: <CardMembership />, path: ROUTES.COORDINATOR_CERTIFICATES },
@@ -77,7 +80,7 @@ const MENUS = {
     { label: "Achievements", icon: <EmojiEventsOutlinedIcon />, path: ROUTES.STUDENT_ACHIEVEMENTS },
     { label: "Network", icon: <GroupsOutlinedIcon />, path: ROUTES.STUDENT_NETWORK },
     { label: "Company Drives", icon: <Business />, path: ROUTES.STUDENT_COMPANIES },
-    { label: "Topics", icon: <TopicIcon />, path: ROUTES.STUDENT_TOPICS },
+    { label: "Career Learning", icon: <TopicIcon />, path: ROUTES.STUDENT_TOPICS },
     { label: "Applications", icon: <Assignment />, path: ROUTES.STUDENT_APPLICATIONS },
     { label: "Certificates", icon: <CardMembership />, path: ROUTES.STUDENT_CERTIFICATES },
     { label: "Sessions", icon: <EventNote />, path: ROUTES.STUDENT_SESSIONS },
@@ -86,7 +89,7 @@ const MENUS = {
   ],
 };
 
-const Sidebar = ({ mobileOpen, onClose }) => {
+const Sidebar = ({ mobileOpen, onOpen, onClose }) => {
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const { user } = useAuthContext();
@@ -94,38 +97,18 @@ const Sidebar = ({ mobileOpen, onClose }) => {
   const { pathname } = useLocation();
   const role = user?.role;
   const menuItems = MENUS[role] || [];
+  const roleLabels = {
+    [ROLES.ADMIN]: "Admin",
+    [ROLES.COORDINATOR]: "Placement Coordinator",
+    [ROLES.STUDENT]: "Student",
+  };
 
   const isSelected = (path) => pathname === path || (pathname.startsWith(path + "/") && path !== "/");
 
   const drawerContent = (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
       <Toolbar sx={{ px: 2.25, minHeight: "76px !important" }}>
-        <Stack direction="row" alignItems="center" spacing={1.25}>
-          <Box
-            sx={{
-              width: 38,
-              height: 38,
-              borderRadius: 2.5,
-              display: "grid",
-              placeItems: "center",
-              bgcolor: "primary.main",
-              color: "white",
-              fontWeight: 800,
-              letterSpacing: "-0.02em",
-              boxShadow: "0 8px 18px rgba(23,105,170,.22)",
-            }}
-          >
-            AN
-          </Box>
-          <Box>
-            <Typography variant="subtitle1" sx={{ lineHeight: 1.1, color: "text.primary" }}>
-              ANITS
-            </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 650 }}>
-              Placement Portal
-            </Typography>
-          </Box>
-        </Stack>
+        <BrandLockup size={42} />
       </Toolbar>
       <Divider />
       <List sx={{ flex: 1, py: 1.25, px: 1.25 }}>
@@ -141,6 +124,7 @@ const Sidebar = ({ mobileOpen, onClose }) => {
               }}
               aria-current={selected ? "page" : undefined}
               sx={{
+                position: "relative",
                 minHeight: 44,
                 mb: 0.35,
                 px: 1.25,
@@ -149,23 +133,39 @@ const Sidebar = ({ mobileOpen, onClose }) => {
                 transition: "all 180ms ease",
                 "& .MuiListItemIcon-root": { color: "text.secondary", transition: "color 180ms ease" },
                 "&:hover": {
-                  bgcolor: "rgba(23,105,170,.055)",
+                  bgcolor: "rgba(8,123,109,.055)",
                   transform: "translateX(2px)",
                   "& .MuiListItemIcon-root": { color: "primary.main" },
                 },
                 "&.Mui-selected": {
-                  bgcolor: "rgba(23,105,170,.105)",
-                  borderColor: "rgba(23,105,170,.10)",
+                  bgcolor: "transparent",
+                  borderColor: "transparent",
                   color: "primary.dark",
                   "& .MuiListItemIcon-root": { color: "primary.main" },
-                  "&:hover": { bgcolor: "rgba(23,105,170,.14)" },
+                  "&:hover": { bgcolor: "transparent" },
                 },
               }}
             >
-              <ListItemIcon sx={{ minWidth: 38, "& svg": { fontSize: 20 } }}>{item.icon}</ListItemIcon>
+              {selected && (
+                <motion.span
+                  layoutId="sidebar-active-item"
+                  aria-hidden="true"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    zIndex: 0,
+                    border: "1px solid rgba(8,123,109,.12)",
+                    borderRadius: 8,
+                    background: "rgba(8,123,109,.105)",
+                    pointerEvents: "none",
+                  }}
+                />
+              )}
+              <ListItemIcon sx={{ position: "relative", zIndex: 1, minWidth: 38, "& svg": { fontSize: 20 } }}>{item.icon}</ListItemIcon>
               <ListItemText
                 primary={item.label}
-                primaryTypographyProps={{ fontSize: "0.875rem", fontWeight: selected ? 750 : 600 }}
+                primaryTypographyProps={{ fontSize: "0.875rem", fontWeight: selected ? 750 : 600, position: "relative", zIndex: 1 }}
               />
             </ListItemButton>
           );
@@ -183,8 +183,8 @@ const Sidebar = ({ mobileOpen, onClose }) => {
             </Typography>
             <Chip
               size="small"
-              label={role?.replace("ROLE_", "") || "Portal"}
-              sx={{ height: 20, mt: 0.25, bgcolor: "rgba(23,105,170,.08)", color: "primary.dark", fontSize: "0.68rem" }}
+              label={roleLabels[role] || "Portal"}
+              sx={{ height: 20, mt: 0.25, bgcolor: "rgba(8,123,109,.08)", color: "primary.dark", fontSize: "0.68rem" }}
             />
           </Box>
         </Stack>
@@ -192,11 +192,14 @@ const Sidebar = ({ mobileOpen, onClose }) => {
     </Box>
   );
 
+  const DrawerComponent = isDesktop ? Drawer : SwipeableDrawer;
+  const drawerProps = isDesktop
+    ? { variant: "permanent", open: true }
+    : { open: mobileOpen, onOpen, onClose };
+
   return (
-    <Drawer
-      variant={isDesktop ? "permanent" : "temporary"}
-      open={isDesktop ? true : mobileOpen}
-      onClose={onClose}
+    <DrawerComponent
+      {...drawerProps}
       ModalProps={{ keepMounted: true }}
       sx={{
         width: isDesktop ? DRAWER_WIDTH : 0,
@@ -206,13 +209,15 @@ const Sidebar = ({ mobileOpen, onClose }) => {
           boxSizing: "border-box",
           borderRight: "1px solid",
           borderColor: "divider",
-          background: "rgba(255,255,255,.96)",
+          background: "rgba(250,253,251,.92)",
+          WebkitBackdropFilter: "blur(18px)",
           backdropFilter: "blur(18px)",
+          boxShadow: "8px 0 32px rgba(18, 58, 53, 0.035)",
         },
       }}
     >
       {drawerContent}
-    </Drawer>
+    </DrawerComponent>
   );
 };
 

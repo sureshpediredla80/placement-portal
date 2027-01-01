@@ -2,6 +2,7 @@ package com.college.placement.service;
 
 import com.college.placement.config.CloudinaryProperties;
 import com.college.placement.dto.response.MediaUploadResponse;
+import com.college.placement.dto.response.ProfileCoverUploadResponse;
 import com.college.placement.dto.response.ProfilePhotoUploadResponse;
 import com.college.placement.entity.*;
 import com.college.placement.exception.BadRequestException;
@@ -161,6 +162,99 @@ public class CommunityMediaService {
             .build();
     }
 
+    @Transactional
+    public ProfileCoverUploadResponse uploadProfileCover(MultipartFile file) {
+        ValidatedImage image = validateImage(file, maxFileSizeBytes);
+        StudentProfile owner = getCurrentStudent();
+        enforceUploadLimit(owner);
+        String fileName = sanitizeFilename(file.getOriginalFilename(), image.extension());
+        MediaAsset asset = storeImageAsset(
+            image,
+            fileName,
+            owner,
+            "COVER_PHOTO",
+            "anits/students/covers/" + owner.getId(),
+            owner,
+            null,
+            toCommunityVisibility(owner.getProfileVisibility())
+        );
+        return ProfileCoverUploadResponse.builder()
+            .coverImageUrl("/api/community/media/profile/" + owner.getId() + "/cover/" + asset.getId())
+            .fileName(fileName)
+            .mimeType(image.mimeType())
+            .fileSize((long) image.bytes().length)
+            .build();
+    }
+
+    @Transactional
+    public MediaUploadResponse uploadAchievementImage(MultipartFile file) {
+        ValidatedImage image = validateImage(file, maxFileSizeBytes);
+        StudentProfile owner = getCurrentStudent();
+        enforceUploadLimit(owner);
+        String fileName = sanitizeFilename(file.getOriginalFilename(), image.extension());
+        MediaAsset asset = storeImageAsset(
+            image,
+            fileName,
+            owner,
+            "ACHIEVEMENT_IMAGE",
+            "anits/community/achievements/" + owner.getId() + "/temp",
+            null,
+            null,
+            CommunityVisibility.PUBLIC
+        );
+        return MediaUploadResponse.builder()
+            .mediaKey(asset.getObjectKey())
+            .fileName(fileName)
+            .mimeType(image.mimeType())
+            .fileSize((long) image.bytes().length)
+            .build();
+    }
+
+    @Transactional
+    public String attachOwnedAchievementImage(Long studentId, String mediaKey, StudentAchievement achievement) {
+        MediaAsset asset = mediaAssetRepository
+            .findByObjectKeyAndOwner_IdAndDeletedAtIsNull(mediaKey, studentId)
+            .filter(item -> "ACHIEVEMENT_IMAGE".equals(item.getMediaCategory()))
+            .orElseThrow(() -> new BadRequestException("Uploaded image does not belong to the current student."));
+        if (asset.getPost() != null || asset.getProfile() != null || asset.getAchievement() != null
+            || !"CLOUDINARY".equals(asset.getStorageProvider()) || !"UPLOADED".equals(asset.getUploadStatus())) {
+            throw new BadRequestException("Uploaded image is no longer available to attach.");
+        }
+        asset.setAchievement(achievement);
+        asset.setVisibility(achievement.getVisibility());
+        asset.setUpdatedAt(LocalDateTime.now());
+        mediaAssetRepository.save(asset);
+        return "/api/community/media/achievements/" + achievement.getId() + "/" + asset.getId();
+    }
+
+    @Transactional(readOnly = true)
+    public MediaAsset requireCurrentProfileCover(Long studentId, Long mediaId) {
+        StudentProfile profile = studentProfileRepository.findById(studentId)
+            .orElseThrow(() -> new ResourceNotFoundException("Student profile not found."));
+        requireProfileMediaAccess(profile);
+        MediaAsset asset = mediaAssetRepository.findById(mediaId)
+            .filter(item -> item.getProfile() != null
+                && studentId.equals(item.getProfile().getId())
+                && "COVER_PHOTO".equals(item.getMediaCategory())
+                && "CLOUDINARY".equals(item.getStorageProvider())
+                && item.getDeletedAt() == null)
+            .orElseThrow(() -> new ResourceNotFoundException("Profile cover not found."));
+        String expectedUrl = "/api/community/media/profile/" + studentId + "/cover/" + mediaId;
+        if (!expectedUrl.equals(profile.getCoverImageUrl())) {
+            throw new ResourceNotFoundException("Profile cover not found.");
+        }
+        return asset;
+    }
+
+    @Transactional(readOnly = true)
+    public Resource loadCloudinaryAsset(MediaAsset asset) {
+        if (asset == null || !"CLOUDINARY".equals(asset.getStorageProvider())
+            || asset.getDeletedAt() != null) {
+            throw new ResourceNotFoundException("Media not found.");
+        }
+        return cloudinaryMediaStorageService.download(asset.getObjectKey());
+    }
+
     @Transactional(readOnly = true)
     public String getProfileMediaDeliveryUrl(Long studentId, String fileName) {
         StudentProfile profile = studentProfileRepository.findById(studentId)
@@ -288,7 +382,7 @@ public class CommunityMediaService {
     public void cleanupAbandonedUploads() {
             LocalDateTime cutoff = LocalDateTime.now().minusHours(24);
             for (MediaAsset asset : mediaAssetRepository
-                .findByPostIsNullAndProfileIsNullAndCreatedAtBeforeAndDeletedAtIsNull(cutoff)) {
+                .findByPostIsNullAndProfileIsNullAndAchievementIsNullAndCreatedAtBeforeAndDeletedAtIsNull(cutoff)) {
                 if (!"CLOUDINARY".equals(asset.getStorageProvider())) continue;
                 try {
                     cloudinaryMediaStorageService.delete(asset.getObjectKey());
@@ -339,11 +433,45 @@ public class CommunityMediaService {
     }
 
     @Transactional
+    public void cleanupObsoleteProfileCovers() {
+        cleanupObsoleteProfileMedia("COVER_PHOTO", StudentProfile::getCoverImageUrl);
+    }
+
+    @Transactional
+    public void cleanupObsoleteAchievementImages() {
+        for (MediaAsset asset : mediaAssetRepository
+            .findByMediaCategoryAndStorageProviderAndDeletedAtIsNull("ACHIEVEMENT_IMAGE", "CLOUDINARY")) {
+            if (asset.getAchievement() == null) continue;
+            String activeUrl = asset.getAchievement().getMediaUrl();
+            String expectedUrl = "/api/community/media/achievements/"
+                + asset.getAchievement().getId() + "/" + asset.getId();
+            if (Objects.equals(activeUrl, expectedUrl)
+                && asset.getAchievement().getStatus() == CommunityContentStatus.ACTIVE) continue;
+            try {
+                cloudinaryMediaStorageService.delete(asset.getObjectKey());
+                markDeleted(asset);
+            } catch (RuntimeException ex) {
+                logger.error("Obsolete achievement image cleanup failed for asset ID {} ({}).",
+                    asset.getId(), ex.getClass().getSimpleName());
+            }
+        }
+    }
+
+    @Transactional
     public void syncCurrentProfilePhotoVisibility() {
             StudentProfile profile = getCurrentStudent();
             CommunityVisibility visibility = toCommunityVisibility(profile.getProfileVisibility());
             mediaAssetRepository
                 .findByOwner_IdAndMediaCategoryAndDeletedAtIsNull(profile.getId(), "PROFILE_PHOTO")
+                .stream()
+                .filter(asset -> asset.getDeletedAt() == null)
+                .forEach(asset -> {
+                    asset.setVisibility(visibility);
+                    asset.setUpdatedAt(LocalDateTime.now());
+                    mediaAssetRepository.save(asset);
+                });
+            mediaAssetRepository
+                .findByOwner_IdAndMediaCategoryAndDeletedAtIsNull(profile.getId(), "COVER_PHOTO")
                 .stream()
                 .filter(asset -> asset.getDeletedAt() == null)
                 .forEach(asset -> {
@@ -367,6 +495,19 @@ public class CommunityMediaService {
                         mediaAssetRepository.save(asset);
                     });
             }
+    }
+
+    @Transactional
+    public void syncAchievementMediaVisibility(StudentAchievement achievement) {
+        mediaAssetRepository
+            .findByAchievement_IdAndMediaCategoryAndDeletedAtIsNull(achievement.getId(), "ACHIEVEMENT_IMAGE")
+            .stream()
+            .filter(asset -> asset.getDeletedAt() == null)
+            .forEach(asset -> {
+                asset.setVisibility(achievement.getVisibility());
+                asset.setUpdatedAt(LocalDateTime.now());
+                mediaAssetRepository.save(asset);
+            });
     }
 
     @Transactional
@@ -572,6 +713,68 @@ public class CommunityMediaService {
                 HttpStatus.TOO_MANY_REQUESTS,
                 "You have reached the hourly image upload limit."
             );
+        }
+    }
+
+    private MediaAsset storeImageAsset(
+        ValidatedImage image,
+        String fileName,
+        StudentProfile owner,
+        String category,
+        String folder,
+        StudentProfile profile,
+        StudentAchievement achievement,
+        CommunityVisibility visibility
+    ) {
+        String publicId = UUID.randomUUID().toString();
+        CloudinaryMediaStorageService.UploadResult uploaded = cloudinaryMediaStorageService.upload(
+            image.bytes(),
+            folder,
+            publicId,
+            false
+        );
+        MediaAsset asset = MediaAsset.builder()
+            .owner(owner)
+            .profile(profile)
+            .achievement(achievement)
+            .storageProvider("CLOUDINARY")
+            .objectKey(uploaded.getPublicId())
+            .publicUrl(uploaded.getSecureUrl())
+            .uploadStatus("UPLOADED")
+            .mediaCategory(category)
+            .originalFilename(fileName)
+            .mimeType(image.mimeType())
+            .fileSize((long) image.bytes().length)
+            .visibility(visibility)
+            .createdAt(LocalDateTime.now())
+            .updatedAt(LocalDateTime.now())
+            .build();
+        try {
+            return mediaAssetRepository.saveAndFlush(asset);
+        } catch (RuntimeException ex) {
+            cloudinaryMediaStorageService.delete(uploaded.getPublicId());
+            throw ex;
+        }
+    }
+
+    private void cleanupObsoleteProfileMedia(
+        String category,
+        java.util.function.Function<StudentProfile, String> activeUrl
+    ) {
+        for (MediaAsset asset : mediaAssetRepository
+            .findByMediaCategoryAndStorageProviderAndDeletedAtIsNull(category, "CLOUDINARY")) {
+            if (asset.getProfile() == null) continue;
+            String currentUrl = activeUrl.apply(asset.getProfile());
+            String expectedUrl = "/api/community/media/profile/" + asset.getProfile().getId()
+                + "/cover/" + asset.getId();
+            if (Objects.equals(currentUrl, expectedUrl)) continue;
+            try {
+                cloudinaryMediaStorageService.delete(asset.getObjectKey());
+                markDeleted(asset);
+            } catch (RuntimeException ex) {
+                logger.error("Obsolete profile cover cleanup failed for asset ID {} ({}).",
+                    asset.getId(), ex.getClass().getSimpleName());
+            }
         }
     }
 

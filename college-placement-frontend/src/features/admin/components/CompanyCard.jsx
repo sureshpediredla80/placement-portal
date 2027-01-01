@@ -1,183 +1,116 @@
 import {
-    Card,
-    CardContent,
-    Typography,
-    Button,
-    Stack,
-    Box,
+  Avatar,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  Stack,
+  Typography,
 } from "@mui/material";
-
-import {
-    Work,
-    CurrencyRupee,
-    Event,
-} from "@mui/icons-material";
-
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import BusinessCenterOutlinedIcon from "@mui/icons-material/BusinessCenterOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import CurrencyRupeeOutlinedIcon from "@mui/icons-material/CurrencyRupeeOutlined";
 import { useNavigate } from "react-router-dom";
+import { formatCompanyPackage } from "../../companies/formatCompanyPackage";
 
 const CompanyCard = ({ company }) => {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+  const packageLpa = formatCompanyPackage(company);
+  const deadlineDate = company.applyDeadline ? new Date(company.applyDeadline) : null;
+  const deadline = deadlineDate && !Number.isNaN(deadlineDate.getTime())
+    ? deadlineDate.toLocaleDateString()
+    : "Not announced";
 
-    const packageLpa = `${(
-        company.packageOffered / 100000
-    ).toFixed(1)} LPA`;
-
-    return (
-        <Card
+  return (
+    <Card
+      className="anits-card"
+      sx={{
+        height: "100%",
+        overflow: "hidden",
+        borderRadius: "30px 12px 30px 12px",
+        border: "1px solid rgba(8,123,109,.09)",
+        transition: "transform 220ms ease, box-shadow 220ms ease",
+        "&:hover": {
+          transform: "translateY(-5px)",
+          boxShadow: "0 18px 38px rgba(7,82,73,.13)",
+        },
+      }}
+    >
+      <Box sx={{ height: 6, background: "linear-gradient(90deg, #07584f, #18a18c)" }} />
+      <CardContent sx={{ p: { xs: 2.25, sm: 2.75 } }}>
+        <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1.5}>
+          <Avatar
+            variant="rounded"
             sx={{
-                position: "relative",
-                overflow: "hidden",
-                borderRadius: 3,
-                height: "100%",
-                transition: "all .3s ease",
-                cursor: "pointer",
-
-                "&::before": {
-                    content: '""',
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    width: 0,
-                    height: "4px",
-                    background:
-                        "linear-gradient(90deg, #1976d2, #42a5f5)",
-                    transition: "width .35s ease",
-                },
-
-                "&:hover": {
-                    transform: "translateY(-6px)",
-                    boxShadow: "0 16px 30px rgba(0,0,0,.12)",
-                    filter: "brightness(1.02)",
-                },
-
-                "&:hover::before": {
-                    width: "100%",
-                },
-                "&:hover .company-title": {
-                    color: "#1976d2",
-                },
+              width: 54,
+              height: 54,
+              borderRadius: "20px 7px 20px 7px",
+              bgcolor: "primary.main",
+              fontWeight: 850,
+              boxShadow: "0 8px 18px rgba(8,123,109,.2)",
             }}
+          >
+            {company.companyName?.[0]?.toUpperCase() || "C"}
+          </Avatar>
+          <Chip size="small" label="Placement drive" color="primary" variant="outlined" />
+        </Stack>
+
+        <Typography variant="h6" component="h2" sx={{ mt: 2, fontWeight: 780, lineHeight: 1.25 }}>
+          {company.companyName || "Company"}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          {company.roleOffered || "Role details not specified"}
+        </Typography>
+
+        <Box
+          sx={{
+            mt: 2.25,
+            px: 1.75,
+            py: 1.5,
+            borderRadius: "18px 7px 18px 7px",
+            bgcolor: "rgba(8,123,109,.065)",
+            borderLeft: "3px solid",
+            borderColor: "primary.main",
+          }}
         >
-            <CardContent>
-                <Stack spacing={2}>
-                    {/* Company Name */}
-                    <Typography
-                        variant="h6"
-                        sx={{
-                            fontWeight: 700,
-                            fontSize: "1.15rem",
-                            letterSpacing: "0.2px",
-                            color: "#1F2937",
-                        }}
-                    >
-                        {company.companyName}
-                    </Typography>
+          <Typography variant="overline" color="text.secondary" sx={{ lineHeight: 1.2 }}>
+            PACKAGE RANGE
+          </Typography>
+          <Stack direction="row" alignItems="center" spacing={0.5}>
+            <CurrencyRupeeOutlinedIcon color="success" fontSize="small" />
+            <Typography variant="h5" sx={{ fontWeight: 850, letterSpacing: "-.03em" }}>
+              {packageLpa}
+            </Typography>
+          </Stack>
+        </Box>
 
-                    {/* Role */}
-                    <Typography
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            color: "#4B5563",
-                            fontSize: "0.95rem",
-                            fontWeight: 500,
-                        }}
-                    >
-                        <Work
-                            fontSize="small"
-                            sx={{
-                                mr: 1,
-                                color: "#6B7280",
-                            }}
-                        />
-                        {company.roleOffered}
-                    </Typography>
+        <Stack spacing={1.25} sx={{ mt: 2 }}>
+          <Stack direction="row" spacing={1} alignItems="flex-start">
+            <BusinessCenterOutlinedIcon fontSize="small" color="action" sx={{ mt: 0.2 }} />
+            <Typography variant="body2" color="text.secondary">
+              {company.branchEligibility || company.eligibility || "Eligibility details on company profile"}
+            </Typography>
+          </Stack>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <CalendarMonthOutlinedIcon fontSize="small" color="action" />
+            <Typography variant="body2" color="text.secondary">Apply by {deadline}</Typography>
+          </Stack>
+        </Stack>
 
-                    {/* Package */}
-                    <Typography
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            fontSize: "0.95rem",
-                            color: "#374151",
-                            fontWeight: 500,
-                        }}
-                    >
-                        <CurrencyRupee
-                            fontSize="small"
-                            sx={{
-                                mr: 1,
-                                color: "#10B981",
-                            }}
-                        />
-
-                        <Box
-                            component="span"
-                            sx={{
-                                fontWeight: 600,
-                            }}
-                        >
-                            Package :
-                        </Box>
-
-                        &nbsp;
-                        {packageLpa}
-                    </Typography>
-
-                    {/* Deadline */}
-                    <Typography
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            fontSize: "0.95rem",
-                            color: "#374151",
-                            fontWeight: 500,
-                        }}
-                    >
-                        <Event
-                            fontSize="small"
-                            sx={{
-                                mr: 1,
-                                color: "#6B7280",
-                            }}
-                        />
-
-                        <Box
-                            component="span"
-                            sx={{
-                                fontWeight: 600,
-                            }}
-                        >
-                            Deadline :
-                        </Box>
-
-                        &nbsp;
-                        {new Date(
-                            company.applyDeadline
-                        ).toLocaleDateString()}
-                    </Typography>
-
-                    <Button
-                        variant="contained"
-                        fullWidth
-                        onClick={() =>
-                            navigate(
-                                `/admin/companies/${company.id}`
-                            )
-                        }
-                        sx={{
-                            mt: 1,
-                            fontWeight: 600,
-                            textTransform: "none",
-                            borderRadius: 2,
-                        }}
-                    >
-                        View Details
-                    </Button>
-                </Stack>
-            </CardContent>
-        </Card>
-    );
+        <Button
+          variant="contained"
+          fullWidth
+          endIcon={<ArrowForwardRoundedIcon />}
+          onClick={() => navigate(`/admin/companies/${company.id}`)}
+          sx={{ mt: 2.25, borderRadius: 99, fontWeight: 750, py: 1.1 }}
+        >
+          Review drive
+        </Button>
+      </CardContent>
+    </Card>
+  );
 };
 
 export default CompanyCard;

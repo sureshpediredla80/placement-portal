@@ -471,7 +471,7 @@ return (
                         )
                     }
                 >
-                    Coordinators
+                    Placement Coordinators
                 </MenuItem>
 
                 <MenuItem
@@ -551,7 +551,7 @@ return (
 
                         title="Add User"
 
-                        description="Create a new student, coordinator or admin account."
+                        description="Create a new student, placement coordinator or admin account."
 
                         onClick={()=>{
                             setSelectedOperation("add");

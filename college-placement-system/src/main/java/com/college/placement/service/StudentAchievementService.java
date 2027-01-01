@@ -26,6 +26,7 @@ public class StudentAchievementService {
     private final StudentConnectionRepository studentConnectionRepository;
     private final StudentProfileRepository studentProfileRepository;
     private final CommunityOwnershipGuard ownershipGuard;
+    private final CommunityMediaService mediaService;
 
     @Transactional(readOnly = true)
     public Page<StudentAchievementResponse> getMyAchievements(Pageable pageable) {
@@ -78,7 +79,12 @@ public class StudentAchievementService {
             .visibility(request.getVisibility() == null ? CommunityVisibility.PUBLIC : request.getVisibility())
             .status(CommunityContentStatus.ACTIVE)
             .build();
-        return map(achievementRepository.save(achievement));
+        StudentAchievement saved = achievementRepository.save(achievement);
+        if (request.getMediaKey() != null && !request.getMediaKey().isBlank()) {
+            saved.setMediaUrl(mediaService.attachOwnedAchievementImage(student.getId(), request.getMediaKey(), saved));
+            saved = achievementRepository.save(saved);
+        }
+        return map(saved);
     }
 
     @Transactional
@@ -94,10 +100,18 @@ public class StudentAchievementService {
         achievement.setAchievementDate(request.getAchievementDate());
         achievement.setIssuingOrganization(request.getIssuingOrganization());
         achievement.setCredentialUrl(request.getCredentialUrl());
-        achievement.setMediaUrl(request.getMediaUrl());
         achievement.setVisibility(request.getVisibility() == null ? CommunityVisibility.PUBLIC : request.getVisibility());
+        if (request.getMediaKey() != null && !request.getMediaKey().isBlank()) {
+            achievement.setMediaUrl(
+                mediaService.attachOwnedAchievementImage(student.getId(), request.getMediaKey(), achievement)
+            );
+        } else {
+            achievement.setMediaUrl(request.getMediaUrl());
+        }
         achievement.setUpdatedAt(java.time.LocalDateTime.now());
-        return map(achievementRepository.save(achievement));
+        StudentAchievement saved = achievementRepository.save(achievement);
+        mediaService.syncAchievementMediaVisibility(saved);
+        return map(saved);
     }
 
     @Transactional
@@ -109,6 +123,31 @@ public class StudentAchievementService {
         achievement.setStatus(CommunityContentStatus.DELETED);
         achievement.setUpdatedAt(java.time.LocalDateTime.now());
         achievementRepository.save(achievement);
+    }
+
+    @Transactional(readOnly = true)
+    public void requireAchievementAccess(Long achievementId) {
+        StudentAchievement achievement = achievementRepository.findById(achievementId)
+            .filter(value -> value.getStatus() == CommunityContentStatus.ACTIVE
+                && value.getStudent().getUser().getIsActive())
+            .orElseThrow(() -> new ResourceNotFoundException("Achievement not found."));
+        StudentProfile profile = achievement.getStudent();
+        Long viewerStudentId = getCurrentStudentId();
+        boolean owner = viewerStudentId != null && viewerStudentId.equals(profile.getId());
+        boolean connected = viewerStudentId != null
+            && studentConnectionRepository.existsConnectionBetween(viewerStudentId, profile.getId());
+        if (!owner && profile.getProfileVisibility() == ProfileVisibility.PRIVATE) {
+            throw new ResourceNotFoundException("Achievement not found.");
+        }
+        if (!owner && profile.getProfileVisibility() == ProfileVisibility.CONNECTIONS && !connected) {
+            throw new ResourceNotFoundException("Achievement not found.");
+        }
+        if (!owner && achievement.getVisibility() == CommunityVisibility.PRIVATE) {
+            throw new ResourceNotFoundException("Achievement not found.");
+        }
+        if (!owner && achievement.getVisibility() == CommunityVisibility.CONNECTIONS && !connected) {
+            throw new ResourceNotFoundException("Achievement not found.");
+        }
     }
 
     private void validateDate(LocalDate date) {

@@ -8,6 +8,18 @@ export const createCertificate = async (payload) => {
 
     return response.data;
 };
+
+export const uploadCertificateMedia = async (file, onProgress) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await axiosInstance.post("/api/certificates/media", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: (event) => {
+            if (event.total) onProgress?.(Math.round((event.loaded * 100) / event.total));
+        },
+    });
+    return response.data;
+};
 export const getMyCertificates = async (
     page = 0,
     size = 9

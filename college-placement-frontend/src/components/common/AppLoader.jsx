@@ -24,13 +24,13 @@ const AppLoader = ({ message = "Loading..." }) => {
           display: "grid",
           placeItems: "center",
           borderRadius: "50%",
-          bgcolor: "rgba(23, 105, 170, 0.055)",
+          bgcolor: "rgba(8, 123, 109, 0.055)",
           border: "1px solid",
           borderColor: "primary.100",
           animation: "anits-loader-pulse 1.8s ease-in-out infinite",
           "@keyframes anits-loader-pulse": {
-            "0%, 100%": { transform: "scale(1)", boxShadow: "0 0 0 0 rgba(23,105,170,.12)" },
-            "50%": { transform: "scale(1.04)", boxShadow: "0 0 0 10px rgba(23,105,170,0)" },
+            "0%, 100%": { transform: "scale(1)", boxShadow: "0 0 0 0 rgba(8,123,109,.12)" },
+            "50%": { transform: "scale(1.04)", boxShadow: "0 0 0 10px rgba(8,123,109,0)" },
           },
         }}
       >

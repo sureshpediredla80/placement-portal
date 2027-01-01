@@ -8,12 +8,15 @@ import {
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import CommentOutlinedIcon from "@mui/icons-material/CommentOutlined";
+import KeyboardArrowUpRoundedIcon from "@mui/icons-material/KeyboardArrowUpRounded";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import ReportOutlinedIcon from "@mui/icons-material/ReportOutlined";
 import { ENV } from "../../../config/env";
 import AuthenticatedMedia from "../../../components/common/AuthenticatedMedia";
+import AnimatedStateIcon from "../../../components/motion/AnimatedStateIcon";
+import SpringButton from "../../../components/motion/SpringButton";
 import { useAuthContext } from "../../../hooks/useAuthContext";
 import { ROUTES } from "../../../constants/routes";
 import StudentPageHeader from "../../students/components/StudentPageHeader";
@@ -49,6 +52,7 @@ const CommunityFeedPage = () => {
   const [storageStatus, setStorageStatus] = useState(null);
   const [reportTarget, setReportTarget] = useState(null);
   const [reportReason, setReportReason] = useState("");
+  const [reportError, setReportError] = useState("");
   const [reporting, setReporting] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -233,6 +237,7 @@ const CommunityFeedPage = () => {
   const openReportDialog = (targetType, targetId) => {
     setReportTarget({ targetType, targetId });
     setReportReason("");
+    setReportError("");
   };
 
   const submitReport = async () => {
@@ -245,11 +250,12 @@ const CommunityFeedPage = () => {
         details: "",
       });
       setError("");
+      setReportError("");
       setNotice("Report sent to the campus moderation team.");
       setReportTarget(null);
       setReportReason("");
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to submit the report.");
+      setReportError(err.response?.data?.message || "Unable to submit the report.");
     } finally {
       setReporting(false);
     }
@@ -290,6 +296,8 @@ const CommunityFeedPage = () => {
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
                 placeholder="Share a project update, achievement or learning milestone..."
+                inputProps={{ maxLength: 3000 }}
+                helperText={`${content.length}/3000 characters`}
               />
               <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" spacing={1} sx={{ mt: 1.5 }}>
                 <Stack direction="row" spacing={1} alignItems="center">
@@ -316,7 +324,9 @@ const CommunityFeedPage = () => {
                     ))}
                   </TextField>
                 </Stack>
-                <Button variant="contained" disabled={!content.trim() || uploading} onClick={handleCreate}>Publish</Button>
+                <SpringButton variant="contained" disabled={!content.trim() || uploading} onClick={handleCreate}>
+                  Publish
+                </SpringButton>
               </Stack>
               {mediaKeys.length > 0 && (
                 <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
@@ -334,12 +344,13 @@ const CommunityFeedPage = () => {
             </Card>
           ) : (
             <>
+            <Box className="anits-stagger">
             {posts.map((post) => (
             <Card className="anits-card" sx={{ mb: 2 }} key={post.id}>
               <CardContent>
                 <Stack direction="row" spacing={1.5} alignItems="center">
                   <AuthenticatedMedia src={post.authorPhotoUrl}>
-                    {(imageUrl) => <Avatar src={imageUrl}>{post.authorName?.[0]}</Avatar>}
+                    {(imageUrl) => <Avatar src={imageUrl} alt={post.authorName}>{post.authorName?.[0]}</Avatar>}
                   </AuthenticatedMedia>
                   <Box sx={{ flex: 1 }}>
                     <Typography
@@ -411,13 +422,30 @@ const CommunityFeedPage = () => {
                 <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
                   <Button
                     size="small"
-                    startIcon={post.likedByViewer ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+                    startIcon={
+                      <AnimatedStateIcon
+                        state={post.likedByViewer ? "liked" : "unliked"}
+                        icon={post.likedByViewer ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+                      />
+                    }
                     color={post.likedByViewer ? "error" : "primary"}
+                    aria-pressed={Boolean(post.likedByViewer)}
+                    aria-label={`${post.likedByViewer ? "Unlike" : "Like"} post, ${post.likeCount} likes`}
                     onClick={() => handleLike(post)}
                   >
                     {post.likeCount} Likes
                   </Button>
-                  <Button size="small" startIcon={<CommentOutlinedIcon />} onClick={() => toggleComments(post.id)}>
+                  <Button
+                    size="small"
+                    startIcon={
+                      <AnimatedStateIcon
+                        state={expandedComments[post.id] ? "expanded" : "collapsed"}
+                        icon={expandedComments[post.id] ? <KeyboardArrowUpRoundedIcon /> : <CommentOutlinedIcon />}
+                      />
+                    }
+                    aria-expanded={Boolean(expandedComments[post.id])}
+                    onClick={() => toggleComments(post.id)}
+                  >
                     {post.commentCount} Comments
                   </Button>
                 </Stack>
@@ -487,9 +515,16 @@ const CommunityFeedPage = () => {
                         size="small"
                         placeholder="Write a comment"
                         value={commentText[post.id] || ""}
+                        inputProps={{ maxLength: 1000, "aria-label": "Write a comment" }}
                         onChange={(event) => setCommentText((current) => ({ ...current, [post.id]: event.target.value }))}
                       />
-                      <Button variant="outlined" onClick={() => submitComment(post.id)}>Send</Button>
+                      <Button
+                        variant="outlined"
+                        disabled={!commentText[post.id]?.trim() || commentText[post.id].length > 1000}
+                        onClick={() => submitComment(post.id)}
+                      >
+                        Send
+                      </Button>
                     </Stack>
                     {commentPages[post.id]?.hasMore && (
                       <Button
@@ -506,6 +541,7 @@ const CommunityFeedPage = () => {
               </CardContent>
             </Card>
             ))}
+            </Box>
             {!loading && hasMore && (
               <Stack alignItems="center" sx={{ py: 1.5 }}>
                 {loadingMore ? (
@@ -553,6 +589,7 @@ const CommunityFeedPage = () => {
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
             Tell the campus moderation team why this content should be reviewed.
           </Typography>
+          {reportError && <Alert severity="error" sx={{ mb: 1.5 }}>{reportError}</Alert>}
           <TextField
             autoFocus
             fullWidth

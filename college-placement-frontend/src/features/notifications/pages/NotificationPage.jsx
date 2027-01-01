@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
 import {
   Avatar,
   Box,
@@ -14,6 +15,7 @@ import { getNotifications, markAsRead } from "../../../services/notificationServ
 import AppPagination from "../../../components/common/AppPagination";
 import AppEmptyState from "../../../components/common/AppEmptyState";
 import StudentPageHeader from "../../students/components/StudentPageHeader";
+import AnimatedStateIcon from "../../../components/motion/AnimatedStateIcon";
 
 const NotificationPage = () => {
   const [notifications, setNotifications] = useState([]);
@@ -68,23 +70,37 @@ const NotificationPage = () => {
       ) : notifications.length === 0 ? (
         <AppEmptyState icon={<NotificationsNoneOutlinedIcon sx={{ fontSize: 56, color: "primary.main" }} />} message="No notifications found." />
       ) : (
-        <Stack spacing={1.25}>
+        <Stack spacing={1.25} className="anits-stagger">
           {notifications.map((notification) => (
             <Card
               key={notification.id}
               className="anits-card"
               onClick={() => handleNotificationClick(notification)}
+              onKeyDown={(event) => {
+                if (!notification.isRead && (event.key === "Enter" || event.key === " ")) {
+                  event.preventDefault();
+                  handleNotificationClick(notification);
+                }
+              }}
+              role={notification.isRead ? undefined : "button"}
+              tabIndex={notification.isRead ? undefined : 0}
+              aria-label={notification.isRead ? undefined : `Mark ${notification.title} as read`}
               sx={{
                 cursor: notification.isRead ? "default" : "pointer",
                 borderLeft: "4px solid",
                 borderLeftColor: notification.isRead ? "divider" : "primary.main",
-                bgcolor: notification.isRead ? "background.paper" : "rgba(23,105,170,.045)",
+                bgcolor: notification.isRead ? "background.paper" : "rgba(8,123,109,.045)",
               }}
             >
               <CardContent sx={{ py: 1.75, "&:last-child": { pb: 1.75 } }}>
                 <Stack direction="row" spacing={1.5} alignItems="flex-start">
                   <Avatar sx={{ width: 40, height: 40, bgcolor: notification.isRead ? "grey.200" : "primary.main", color: notification.isRead ? "text.secondary" : "white" }}>
-                    <NotificationsNoneOutlinedIcon fontSize="small" />
+                    <AnimatedStateIcon
+                      state={notification.isRead ? "read" : "unread"}
+                      icon={notification.isRead
+                        ? <CheckCircleOutlineRoundedIcon fontSize="small" />
+                        : <NotificationsNoneOutlinedIcon fontSize="small" />}
+                    />
                   </Avatar>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Stack direction="row" justifyContent="space-between" spacing={1}>

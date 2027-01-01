@@ -185,7 +185,7 @@ const CreateUserDialog = ({
                         </MenuItem>
 
                         <MenuItem value={ROLES.COORDINATOR}>
-                            Coordinator
+                            Placement Coordinator
                         </MenuItem>
 
                         <MenuItem value={ROLES.ADMIN}>

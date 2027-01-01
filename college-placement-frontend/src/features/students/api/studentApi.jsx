@@ -19,3 +19,14 @@ export const uploadProfilePhoto = async (file) => {
     );
     return response.data;
 };
+
+export const uploadProfileCover = async (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await axiosInstance.post(
+        "/api/students/me/cover-photo",
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+    );
+    return response.data;
+};

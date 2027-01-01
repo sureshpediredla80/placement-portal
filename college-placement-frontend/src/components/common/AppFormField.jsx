@@ -33,6 +33,13 @@ const AppFormField = ({
                           sx = {},
                           ...rest
                       }) => {
+    const {
+        slotProps: fieldSlotProps = {},
+        InputProps: legacyInputProps = {},
+        inputProps: legacyHtmlInputProps = {},
+        ...textFieldProps
+    } = rest;
+
     return (
         <Controller
             name={name}
@@ -81,10 +88,18 @@ const AppFormField = ({
                         multiline={type === "textarea"}
                         rows={type === "textarea" ? 4 : undefined}
                         sx={sx}
-                        {...rest}
-                        inputProps={{
-                            "aria-label": label,
-                            ...rest.inputProps,
+                        {...textFieldProps}
+                        slotProps={{
+                            ...fieldSlotProps,
+                            input: {
+                                ...legacyInputProps,
+                                ...fieldSlotProps.input,
+                            },
+                            htmlInput: {
+                                "aria-label": label,
+                                ...legacyHtmlInputProps,
+                                ...fieldSlotProps.htmlInput,
+                            },
                         }}
                     />
                 );

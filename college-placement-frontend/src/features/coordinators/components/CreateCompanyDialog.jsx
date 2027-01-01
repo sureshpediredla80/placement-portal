@@ -31,6 +31,7 @@ import {
 } from "../api/coordinatorApi";
 import AppSnackbar from "../../../components/common/AppSnackbar";
 import AppFormField from "../../../components/common/AppFormField";
+import SpringButton from "../../../components/motion/SpringButton";
 
 // Helper function to safely transform empty number fields to null
 const transformNumber = (value, originalValue) =>
@@ -1178,14 +1179,14 @@ const CreateCompanyDialog = ({
                 <Button onClick={onClose} disabled={isSubmitting} sx={{ fontWeight: 600 }}>
                     Cancel
                 </Button>
-                <Button
+                <SpringButton
                     variant="contained"
                     onClick={handleSubmit(onSubmit)}
                     disabled={isSubmitting}
                     sx={{ fontWeight: 700 }}
                 >
                     {isSubmitting ? "Saving..." : mode === "update" ? "Update Company" : "Create Company"}
-                </Button>
+                </SpringButton>
             </DialogActions>
 
             <AppSnackbar

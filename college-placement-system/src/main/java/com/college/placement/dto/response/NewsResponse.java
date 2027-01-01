@@ -15,4 +15,5 @@ public class NewsResponse {
     private String category;
     private UserResponse createdBy;
     private LocalDateTime createdAt;
+    private MediaAttachmentResponse media;
 }

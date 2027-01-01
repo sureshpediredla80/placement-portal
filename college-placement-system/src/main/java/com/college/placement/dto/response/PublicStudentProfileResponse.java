@@ -20,5 +20,8 @@ public class PublicStudentProfileResponse {
     private String coverImageUrl;
     private String githubLink;
     private String linkedinLink;
+    private String personalEmail;
+    private String resumeUrl;
+    private String portfolioLink;
     private Set<SkillResponse> skills;
 }

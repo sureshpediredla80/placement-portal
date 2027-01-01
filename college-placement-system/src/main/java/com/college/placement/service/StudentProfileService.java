@@ -192,6 +192,9 @@ public class StudentProfileService {
         if (request.getResumeUrl() != null) {
             profile.setResumeUrl(request.getResumeUrl());
         }
+        if (request.getPortfolioLink() != null) {
+            profile.setPortfolioLink(request.getPortfolioLink().isBlank() ? null : request.getPortfolioLink().trim());
+        }
         if (request.getProfessionalHeadline() != null) {
             profile.setProfessionalHeadline(request.getProfessionalHeadline());
         }
@@ -354,6 +357,15 @@ public class StudentProfileService {
         User user = findUserByEmail(email);
         StudentProfile profile = findProfileByUserId(user.getId());
         profile.setProfilePhotoUrl(profilePhotoUrl);
+        return mapToStudentProfileResponse(studentProfileRepository.save(profile));
+    }
+
+    @Transactional
+    public StudentProfileResponse updateCoverImageUrl(String coverImageUrl) {
+        String email = resolveCurrentUserEmail();
+        User user = findUserByEmail(email);
+        StudentProfile profile = findProfileByUserId(user.getId());
+        profile.setCoverImageUrl(coverImageUrl);
         return mapToStudentProfileResponse(studentProfileRepository.save(profile));
     }
 
@@ -688,6 +700,7 @@ public class StudentProfileService {
                 .githubLink(profile.getGithubLink())
                 .linkedinLink(profile.getLinkedinLink())
                 .resumeUrl(profile.getResumeUrl())
+                .portfolioLink(profile.getPortfolioLink())
                 .professionalHeadline(profile.getProfessionalHeadline())
                 .about(profile.getAbout())
                 .profilePhotoUrl(profile.getProfilePhotoUrl())

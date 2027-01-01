@@ -56,6 +56,14 @@ export const getPublicAchievements = (studentId, page = 0, size = 12) =>
 export const createAchievement = (payload) =>
   axiosInstance.post("/api/community/students/me/achievements", payload).then((res) => res.data);
 
+export const uploadAchievementImage = (file) => {
+  const form = new FormData();
+  form.append("file", file);
+  return axiosInstance.post("/api/community/students/me/achievements/media", form, {
+    headers: { "Content-Type": "multipart/form-data" },
+  }).then((res) => res.data);
+};
+
 export const updateAchievement = (achievementId, payload) =>
   axiosInstance.put(`/api/community/students/me/achievements/${achievementId}`, payload).then((res) => res.data);
 

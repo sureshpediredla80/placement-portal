@@ -12,6 +12,18 @@ export const createNews =
 
         return response.data;
     };
+
+export const uploadNewsMedia = async (file, onProgress) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await axiosInstance.post("/api/news/media", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: (event) => {
+            if (event.total) onProgress?.(Math.round((event.loaded * 100) / event.total));
+        },
+    });
+    return response.data;
+};
 export const getNews = async (
     page = 0,
     size = 10

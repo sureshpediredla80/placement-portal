@@ -17,15 +17,15 @@ import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeft";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { ROUTES } from "../../../constants/routes";
 
 import AppSnackbar from "../../../components/common/AppSnackbar";
 
 import {
     getTopics,
-    getTopicById,
     getGlobalTopics,
     getTopicsByBranch,
-    deleteTopic,
 } from "../api/topicApi";
 
 import {
@@ -34,7 +34,6 @@ import {
 
 import CreateTopicDialog from "../components/CreateTopicDialog";
 import TopicCard from "../components/TopicCard";
-import TopicDetailsDialog from "../components/TopicDetailsDialog";
 import CoordinatorPageHeader from "../../coordinators/components/CoordinatorPageHeader";
 
 const CoordinatorTopicsPage = () => {
@@ -52,10 +51,7 @@ const CoordinatorTopicsPage = () => {
     const [selectedBranch, setSelectedBranch] = useState("");
 
     const [openCreateDialog, setOpenCreateDialog] = useState(false);
-    const [openUpdateDialog, setOpenUpdateDialog] = useState(false);
-    const [openDetailsDialog, setOpenDetailsDialog] = useState(false);
-
-    const [selectedTopic, setSelectedTopic] = useState(null);
+    const navigate = useNavigate();
 
     const [snackbar, setSnackbar] = useState({
         open: false,
@@ -158,7 +154,6 @@ const CoordinatorTopicsPage = () => {
     ) => {
 
         setOpenCreateDialog(false);
-        setOpenUpdateDialog(false);
 
         await fetchTopics();
 
@@ -182,92 +177,12 @@ const CoordinatorTopicsPage = () => {
 
     };
 
-    const handleViewDetails = async (
-        topicId
-    ) => {
-
-        try {
-
-            const data =
-                await getTopicById(topicId);
-
-            setSelectedTopic(data);
-
-            setOpenDetailsDialog(true);
-
-        } catch (error) {
-
-            console.error(error);
-
-            setSnackbar({
-                open: true,
-                message:
-                    "Failed to load topic details",
-                severity: "error",
-            });
-
-        }
-
-    };
-
-    const handleUpdateTopic = (
-        topic
-    ) => {
-
-        setSelectedTopic(topic);
-
-        setOpenDetailsDialog(false);
-
-        setOpenUpdateDialog(true);
-
-    };
-
-    const handleDeleteTopic = async (
-        topic
-    ) => {
-
-        const confirmed = window.confirm(
-            `Delete "${topic.title}" ?`
-        );
-
-        if (!confirmed) return;
-
-        try {
-
-            await deleteTopic(topic.id);
-
-            setOpenDetailsDialog(false);
-
-            await fetchTopics();
-
-            setSnackbar({
-                open: true,
-                message:
-                    "Topic deleted successfully",
-                severity: "success",
-            });
-
-        } catch (error) {
-
-            console.error(error);
-
-            setSnackbar({
-                open: true,
-                message:
-                    "Failed to delete topic",
-                severity: "error",
-            });
-
-        }
-
-    };
-
     return (
         <Box className="anits-page">
             <CoordinatorPageHeader
                 eyebrow="LEARNING MANAGEMENT"
-                title="Topics and preparation"
-                subtitle="Manage global and branch-specific placement learning topics."
+                title="Learning Programs"
+                subtitle="Design and maintain campus-wide and branch-specific career learning programs."
             />
 
             <Box
@@ -285,7 +200,7 @@ const CoordinatorTopicsPage = () => {
                     variant="h5"
                     fontWeight={700}
                 >
-                    Topics
+                    Learning programs
                 </Typography>
 
                 <Box
@@ -345,15 +260,15 @@ const CoordinatorTopicsPage = () => {
                     >
 
                         <ToggleButton value="all">
-                            All Topics
+                            All learning
                         </ToggleButton>
 
                         <ToggleButton value="global">
-                            Global Topics
+                            Campus-wide
                         </ToggleButton>
 
                         <ToggleButton value="branch">
-                            Branch Topics
+                            By branch
                         </ToggleButton>
 
                     </ToggleButtonGroup>
@@ -374,7 +289,7 @@ const CoordinatorTopicsPage = () => {
                                 }}
                             >
                                 <InputLabel>
-                                    Select Branch
+                                    Academic branch
                                 </InputLabel>
 
                                 <Select
@@ -407,7 +322,7 @@ const CoordinatorTopicsPage = () => {
                                 setOpenCreateDialog(true)
                             }
                         >
-                            Create Topic
+                            Create learning resource
                         </Button>
 
                     </Box>
@@ -446,7 +361,7 @@ const CoordinatorTopicsPage = () => {
                         color="text.secondary"
                     >
 
-                        No Topics Found
+                        No learning resources found
 
                     </Typography>
 
@@ -472,8 +387,8 @@ const CoordinatorTopicsPage = () => {
                             >
                                 <TopicCard
                                     topic={topic}
-                                    onViewDetails={
-                                        handleViewDetails
+                                    onViewDetails={(topicId) =>
+                                        navigate(`${ROUTES.COORDINATOR_TOPICS}/${topicId}`)
                                     }
                                 />
                             </Grid>
@@ -540,16 +455,6 @@ const CoordinatorTopicsPage = () => {
                 </>
             )}
 
-            <TopicDetailsDialog
-                open={openDetailsDialog}
-                onClose={() =>
-                    setOpenDetailsDialog(false)
-                }
-                topic={selectedTopic}
-                onUpdate={handleUpdateTopic}
-                onDelete={handleDeleteTopic}
-            />
-
             <CreateTopicDialog
                 open={openCreateDialog}
                 onClose={() =>
@@ -557,16 +462,6 @@ const CoordinatorTopicsPage = () => {
                 }
                 onSuccess={handleTopicCreated}
                 onError={handleTopicCreateError}
-            />
-
-            <CreateTopicDialog
-                open={openUpdateDialog}
-                onClose={() =>
-                    setOpenUpdateDialog(false)
-                }
-                onSuccess={handleTopicCreated}
-                onError={handleTopicCreateError}
-                topic={selectedTopic}
             />
 
             <AppSnackbar

@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -61,6 +62,29 @@ class PublicStudentProfileServiceTest {
         assertEquals(30L, response.getId());
         assertEquals("Student 30", response.getFullName());
         assertEquals("Computer Science", response.getBranch().getName());
+        assertEquals("student30@example.com", response.getPersonalEmail());
+        assertEquals("https://linkedin.com/in/student30", response.getLinkedinLink());
+        assertEquals("https://example.com/student30-resume.pdf", response.getResumeUrl());
+        assertEquals("https://student30.example.com", response.getPortfolioLink());
+    }
+
+    @Test
+    void omitsContactDetailsFromStudentDiscoveryResults() {
+        StudentProfileRepository profiles = mock(StudentProfileRepository.class);
+        PublicStudentProfileService service = new PublicStudentProfileService(
+            profiles,
+            mock(StudentConnectionRepository.class)
+        );
+        StudentProfile publicProfile = profile(30L, ProfileVisibility.PUBLIC);
+        var pageable = PageRequest.of(0, 12);
+        when(profiles.discoverStudents(null, null, null, null, pageable))
+            .thenReturn(new PageImpl<>(List.of(publicProfile)));
+
+        var response = service.discover(null, null, null, null, pageable).getContent().get(0);
+
+        assertNull(response.getPersonalEmail());
+        assertNull(response.getResumeUrl());
+        assertNull(response.getPortfolioLink());
     }
 
     @Test
@@ -99,6 +123,10 @@ class PublicStudentProfileServiceTest {
             .user(user)
             .branch(branch)
             .profileVisibility(visibility)
+            .personalEmail("student" + profileId + "@example.com")
+            .linkedinLink("https://linkedin.com/in/student" + profileId)
+            .resumeUrl("https://example.com/student" + profileId + "-resume.pdf")
+            .portfolioLink("https://student" + profileId + ".example.com")
             .build();
     }
 

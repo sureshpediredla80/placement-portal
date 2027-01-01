@@ -75,7 +75,7 @@ const StudentCertificatesPage = () => {
           action={<Button variant="contained" startIcon={<CloudUploadOutlinedIcon />} onClick={() => setOpenUploadDialog(true)}>Upload certificate</Button>}
         />
       ) : (
-        <Grid container spacing={2}>
+        <Grid container spacing={2} className="anits-stagger">
           {certificates.map((certificate) => (
             <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={certificate.id}>
               <CertificateTemplateCard certificate={certificate} onDelete={handleDeleteCertificate} showDelete />

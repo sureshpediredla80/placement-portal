@@ -56,6 +56,7 @@ public class CertificateService {
     private final StudentProfileRepository studentProfileRepository;
     private final SkillRepository skillRepository;
     private final UserRepository userRepository;
+    private final CloudMediaAttachmentService cloudMediaAttachmentService;
 
     /**
      * Constructs a {@code CertificateService} with all required repositories.
@@ -68,11 +69,13 @@ public class CertificateService {
     public CertificateService(CertificateRepository certificateRepository,
                                StudentProfileRepository studentProfileRepository,
                                SkillRepository skillRepository,
-                               UserRepository userRepository) {
+                               UserRepository userRepository,
+                               CloudMediaAttachmentService cloudMediaAttachmentService) {
         this.certificateRepository = certificateRepository;
         this.studentProfileRepository = studentProfileRepository;
         this.skillRepository = skillRepository;
         this.userRepository = userRepository;
+        this.cloudMediaAttachmentService = cloudMediaAttachmentService;
     }
 
     // ============================================================
@@ -97,6 +100,7 @@ public class CertificateService {
     @Transactional
     public CertificateResponse createCertificate(CertificateRequest request) {
         log.info("Creating certificate for authenticated student");
+        validateMediaReference(request);
 
         // ── Resolve student profile ──────────────────────────────────────────
         StudentProfile studentProfile = resolveCurrentStudentProfile();
@@ -113,12 +117,17 @@ public class CertificateService {
                 .provider(request.getProvider() != null
                         ? request.getProvider().trim() : null)
                 .issueDate(request.getIssueDate())
-                .certificateUrl(request.getCertificateUrl().trim())
+                .certificateUrl(request.getCertificateUrl() == null ? "" : request.getCertificateUrl().trim())
                 .status(CertificateStatus.PENDING)
                 .skillsLearned(skills)
                 .build();
 
         Certificate saved = certificateRepository.save(certificate);
+        if (request.getMediaAttachmentId() != null) {
+            cloudMediaAttachmentService.attachCertificate(
+                request.getMediaAttachmentId(), saved, studentProfile.getUser().getId());
+            saved.setCertificateUrl("/api/certificates/" + saved.getId() + "/media");
+        }
         log.info("Certificate created successfully with id: {} for student id: {}",
                 saved.getId(), studentProfile.getId());
 
@@ -147,6 +156,7 @@ public class CertificateService {
     @Transactional
     public CertificateResponse updateCertificate(Long certificateId, CertificateRequest request) {
         log.info("Updating certificate with id: {}", certificateId);
+        validateMediaReference(request);
 
         Certificate existing = findCertificateById(certificateId);
         StudentProfile currentStudent = resolveCurrentStudentProfile();
@@ -178,7 +188,21 @@ public class CertificateService {
         existing.setProvider(request.getProvider() != null
                 ? request.getProvider().trim() : null);
         existing.setIssueDate(request.getIssueDate());
-        existing.setCertificateUrl(request.getCertificateUrl().trim());
+        if (request.getMediaAttachmentId() != null) {
+            if (cloudMediaAttachmentService.getCertificateMedia(certificateId) != null) {
+                throw new BadRequestException("An uploaded certificate file is already attached.");
+            }
+            cloudMediaAttachmentService.attachCertificate(
+                request.getMediaAttachmentId(), existing, currentStudent.getUser().getId());
+            existing.setCertificateUrl("/api/certificates/" + certificateId + "/media");
+        } else if (request.getCertificateUrl() != null && !request.getCertificateUrl().isBlank()) {
+            if (cloudMediaAttachmentService.getCertificateMedia(certificateId) != null) {
+                throw new BadRequestException("An uploaded certificate file cannot be replaced by a URL.");
+            }
+            existing.setCertificateUrl(request.getCertificateUrl().trim());
+        } else if (existing.getCertificateUrl() == null || existing.getCertificateUrl().isBlank()) {
+            throw new BadRequestException("A certificate file or URL is required.");
+        }
         existing.setSkillsLearned(skills);
 
         Certificate updated = certificateRepository.save(existing);
@@ -219,6 +243,7 @@ public class CertificateService {
             throw new BadRequestException("You are not authorized to delete this certificate.");
         }
 
+        cloudMediaAttachmentService.deleteCertificateMedia(certificateId);
         certificateRepository.deleteById(certificateId);
         log.info("Certificate id: {} deleted successfully.", certificateId);
     }
@@ -568,8 +593,16 @@ public class CertificateService {
                 .provider(certificate.getProvider())
                 .issueDate(certificate.getIssueDate())
                 .certificateUrl(certificate.getCertificateUrl())
+                .media(cloudMediaAttachmentService.getCertificateMedia(certificate.getId()))
                 .status(certificate.getStatus())
                 .skills(skillResponses)
                 .build();
+    }
+
+    private void validateMediaReference(CertificateRequest request) {
+        if ((request.getCertificateUrl() == null || request.getCertificateUrl().isBlank())
+            && request.getMediaAttachmentId() == null) {
+            throw new BadRequestException("A certificate file or URL is required.");
+        }
     }
 }

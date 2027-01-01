@@ -2,7 +2,9 @@ package com.college.placement.controller;
 
 import com.college.placement.dto.request.CertificateRequest;
 import com.college.placement.dto.response.CertificateResponse;
+import com.college.placement.dto.response.MediaAttachmentUploadResponse;
 import com.college.placement.entity.CertificateStatus;
+import com.college.placement.service.CloudMediaAttachmentService;
 import com.college.placement.service.CertificateService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -13,9 +15,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.nio.charset.StandardCharsets;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -38,6 +47,24 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class CertificateController {
 
     private final CertificateService certificateService;
+    private final CloudMediaAttachmentService cloudMediaAttachmentService;
+
+    @PostMapping("/media")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<MediaAttachmentUploadResponse> uploadCertificateMedia(
+            @RequestParam("file") MultipartFile file) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(cloudMediaAttachmentService.uploadCertificate(file));
+    }
+
+    @GetMapping("/{id}/media")
+    @PreAuthorize("hasAnyRole('STUDENT', 'COORDINATOR', 'ADMIN')")
+    public ResponseEntity<org.springframework.core.io.Resource> getCertificateMedia(
+            @PathVariable("id") Long id) {
+        certificateService.getCertificateById(id);
+        CloudMediaAttachmentService.MediaContent media = cloudMediaAttachmentService.loadCertificateMedia(id);
+        return mediaResponse(media);
+    }
 
     // ============================================================
     // 1. CREATE CERTIFICATE
@@ -290,4 +317,14 @@ public class CertificateController {
         return ResponseEntity.ok(response);
     }
 
+    private ResponseEntity<org.springframework.core.io.Resource> mediaResponse(
+            CloudMediaAttachmentService.MediaContent media) {
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(media.contentType()))
+            .cacheControl(CacheControl.noStore())
+            .header(HttpHeaders.CONTENT_DISPOSITION,
+                ContentDisposition.inline().filename(media.fileName(), StandardCharsets.UTF_8).build().toString())
+            .header("X-Content-Type-Options", "nosniff")
+            .body(media.resource());
+    }
 }

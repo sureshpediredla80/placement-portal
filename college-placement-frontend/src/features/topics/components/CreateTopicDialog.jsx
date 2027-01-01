@@ -26,71 +26,30 @@ import {
 } from "../api/topicApi.jsx";
 import { getBranches } from "../../branches/api/branchApi";
 
-const CreateTopicDialog = ({
-                               open,
-                               onClose,
-                                onSuccess,
-                                onError,
-                                topic=null,
-                           }) => {
+const getInitialFormData = (topic) => ({
+    title: topic?.title || "",
+    description: topic?.description || "",
+    category: topic?.category || "",
+    isGlobal: topic ? topic.isGlobal : true,
+    applicableBranchIds:
+        topic?.applicableBranches?.map((branch) => branch.id) || [],
+    difficultyLevel: topic?.difficultyLevel || "",
+    resourceLinks: topic?.resourceLinks || [],
+});
 
-
-    const [formData,
-        setFormData] =
-        useState({
-            title: "",
-            description: "",
-            category: "",
-            isGlobal: true,
-            applicableBranchIds:
-                [],
-            difficultyLevel:
-                "",
-            resourceLinks:
-                [],
-        });
+const CreateTopicDialogContent = ({
+    open,
+    onClose,
+    onSuccess,
+    onError,
+    topic = null,
+}) => {
+    const [formData, setFormData] = useState(() => getInitialFormData(topic));
     const [branches, setBranches] = useState([]);
-    const [resourceLinksInput, setResourceLinksInput] = useState("");
+    const [resourceLinksInput, setResourceLinksInput] = useState(
+        () => topic?.resourceLinks?.join("\n") || ""
+    );
     const isEditMode = !!topic;
-    useEffect(() => {
-
-        if (topic) {
-
-            setFormData({
-                title: topic.title || "",
-                description: topic.description || "",
-                category: topic.category || "",
-                isGlobal: topic.isGlobal,
-                applicableBranchIds:
-                    topic.applicableBranches?.map(
-                        (b) => b.id
-                    ) || [],
-                difficultyLevel:
-                    topic.difficultyLevel || "",
-                resourceLinks:
-                    topic.resourceLinks || [],
-            });
-
-            setResourceLinksInput(
-                topic.resourceLinks?.join("\n") || ""
-            );
-
-        } else {
-
-            setFormData({
-                title: "",
-                description: "",
-                category: "",
-                isGlobal: true,
-                applicableBranchIds: [],
-                difficultyLevel: "",
-                resourceLinks: [],
-            });
-
-            setResourceLinksInput("");
-        }
-
-    }, [topic, open]);
 
     const handleChange =
         (field, value) => {
@@ -156,15 +115,15 @@ const CreateTopicDialog = ({
             setResourceLinksInput("");
             onSuccess(
                 isEditMode
-                    ? "Topic updated successfully"
-                    : "Topic created successfully"
+                    ? "Learning resource updated successfully"
+                    : "Learning resource created successfully"
             );
 
         } catch (error) {
 
             onError(
                 error?.response?.data?.message ||
-                "Failed to create topic"
+                "Unable to save this learning resource"
             );
 
         }
@@ -180,8 +139,8 @@ const CreateTopicDialog = ({
         >
             <DialogTitle>
                 {isEditMode
-                    ? "Update Topic"
-                    : "Create Topic"}
+                    ? "Update learning resource"
+                    : "Create learning resource"}
             </DialogTitle>
 
             <DialogContent>
@@ -195,7 +154,7 @@ const CreateTopicDialog = ({
                     <Grid size={12}>
                         <TextField
                             fullWidth
-                            label="Title"
+                            label="Learning resource title"
                             value={
                                 formData.title
                             }
@@ -213,7 +172,7 @@ const CreateTopicDialog = ({
                             fullWidth
                             multiline
                             rows={4}
-                            label="Description"
+                            label="Learning overview"
                             value={
                                 formData.description
                             }
@@ -229,7 +188,7 @@ const CreateTopicDialog = ({
                     <Grid size={6}>
                         <TextField
                             fullWidth
-                            label="Category"
+                            label="Subject area"
                             value={
                                 formData.category
                             }
@@ -245,7 +204,7 @@ const CreateTopicDialog = ({
                     <Grid size={6}>
                         <TextField
                             fullWidth
-                            label="Difficulty Level"
+                            label="Recommended level"
                             value={
                                 formData
                                     .difficultyLevel
@@ -263,7 +222,7 @@ const CreateTopicDialog = ({
                             fullWidth
                             multiline
                             rows={4}
-                            label="Resource Links"
+                            label="Curated resource links"
                             placeholder={`https://youtube.com/java
 https://docs.oracle.com/java
 https://roadmap.sh/java`}
@@ -279,9 +238,7 @@ https://roadmap.sh/java`}
                         <Grid size={12}>
                             <FormControl fullWidth>
 
-                                <InputLabel>
-                                    Applicable Branches
-                                </InputLabel>
+                                <InputLabel>Applicable branches</InputLabel>
 
                                 <Select
                                     multiple
@@ -293,7 +250,7 @@ https://roadmap.sh/java`}
                                         )
                                     }
                                     input={
-                                        <OutlinedInput label="Applicable Branches" />
+                                        <OutlinedInput label="Applicable branches" />
                                     }
                                     renderValue={(selected) =>
                                         branches
@@ -342,7 +299,7 @@ https://roadmap.sh/java`}
                                     }
                                 />
                             }
-                            label="Global Topic"
+                            label="Available campus-wide"
                         />
                     </Grid>
 
@@ -362,8 +319,8 @@ https://roadmap.sh/java`}
                     onClick={handleSubmit}
                 >
                     {isEditMode
-                        ? "Update"
-                        : "Create"}
+                        ? "Save changes"
+                        : "Create resource"}
                 </Button>
 
             </DialogActions>
@@ -372,5 +329,12 @@ https://roadmap.sh/java`}
 
     );
 };
+
+const CreateTopicDialog = (props) => (
+    <CreateTopicDialogContent
+        key={`${props.open ? "open" : "closed"}-${props.topic?.id || "new"}`}
+        {...props}
+    />
+);
 
 export default CreateTopicDialog;

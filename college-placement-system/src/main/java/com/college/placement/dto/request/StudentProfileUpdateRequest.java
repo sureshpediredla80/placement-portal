@@ -76,6 +76,13 @@ public class StudentProfileUpdateRequest {
     @Size(max = 255)
     private String resumeUrl;
 
+    @Size(max = 255)
+    @Pattern(
+            regexp = "^$|^https?://\\S+$",
+            message = "Portfolio link must be a valid HTTP or HTTPS URL"
+    )
+    private String portfolioLink;
+
     @Size(max = 160)
     private String professionalHeadline;
 

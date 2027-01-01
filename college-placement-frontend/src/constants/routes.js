@@ -14,6 +14,7 @@ export const ROUTES = {
   ADMIN_APPLICATIONS: "/admin/applications",
   ADMIN_CERTIFICATES: "/admin/certificates",
   ADMIN_TOPICS: "/admin/topics",
+  ADMIN_TOPIC_DETAILS: "/admin/topics/:id",
   ADMIN_SESSIONS: "/admin/sessions",
   ADMIN_NEWS: "/admin/news",
   ADMIN_BRANCHES: "/admin/branches",
@@ -35,6 +36,7 @@ export const ROUTES = {
   COORDINATOR_NEWS: "/coordinator/news",
 
   COORDINATOR_TOPICS: "/coordinator/topics",
+  COORDINATOR_TOPIC_DETAILS: "/coordinator/topics/:id",
   COORDINATOR_NOTIFICATIONS: "/coordinator/notifications",
   COORDINATOR_PROFILE: "/coordinator/profile",
   COORDINATOR_COMPANY_APPLICATIONS:"/coordinator/companies/:id/applications",
@@ -50,6 +52,7 @@ export const ROUTES = {
   STUDENT_NEWS: "/student/news",
   STUDENT_NOTIFICATIONS: "/student/notifications",
   STUDENT_TOPICS: "/student/topics",
+  STUDENT_TOPIC_DETAILS: "/student/topics/:id",
   STUDENT_RESUME:"/student/resume",
   STUDENT_PLACED_PROFILE: "/student/placed-profile/:studentId",
   STUDENT_COMMUNITY: "/student/community",

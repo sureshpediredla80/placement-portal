@@ -329,7 +329,7 @@ const CoordinatorCompanyDetailsPage = () => {
                     }}>
                         <CardContent sx={{ p: 3 }}>
                             <Typography variant="h6" fontWeight={800} gutterBottom display="flex" alignItems="center" gap={1.5} color="secondary.main">
-                                <Box sx={{ display: 'flex', fontSize: 24 }}><MdAdminPanelSettings /></Box> Coordinator Actions
+                                <Box sx={{ display: 'flex', fontSize: 24 }}><MdAdminPanelSettings /></Box> Placement Coordinator Actions
                             </Typography>
                             <Divider sx={{ mb: 3 }} />
 

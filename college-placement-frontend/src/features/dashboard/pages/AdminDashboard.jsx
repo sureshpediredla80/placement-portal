@@ -45,7 +45,7 @@ const AdminDashboard = () => {
 
   const quickActions = [
     [<School />, "Manage students", ROUTES.ADMIN_STUDENTS],
-    [<People />, "Manage coordinators", ROUTES.ADMIN_COORDINATORS],
+    [<People />, "Manage placement coordinators", ROUTES.ADMIN_COORDINATORS],
     [<AccountTree />, "Manage branches", ROUTES.ADMIN_BRANCHES],
     [<Business />, "Manage company drives", ROUTES.ADMIN_COMPANIES],
     [<Assignment />, "View applications", ROUTES.ADMIN_APPLICATIONS],
@@ -64,7 +64,7 @@ const AdminDashboard = () => {
         <LinearProgress sx={{ mb: 3 }} />
       ) : (
         <>
-          <Grid container spacing={2.5} sx={{ mb: 3 }}>
+          <Grid container spacing={2.5} className="anits-stagger" sx={{ mb: 3 }}>
             <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
               <AdminMetricCard icon={<People />} label="REGISTERED USERS" value={dashboard?.totalUsers ?? 0} helper="All system roles" />
             </Grid>
@@ -72,7 +72,7 @@ const AdminDashboard = () => {
               <AdminMetricCard icon={<School />} label="STUDENTS" value={dashboard?.totalStudents ?? 0} helper="Student accounts" color="success.main" />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-              <AdminMetricCard icon={<People />} label="COORDINATORS" value={dashboard?.totalCoordinators ?? 0} helper="Placement coordinators" color="secondary.main" />
+              <AdminMetricCard icon={<People />} label="PLACEMENT COORDINATORS" value={dashboard?.totalCoordinators ?? 0} helper="Placement coordinators" color="secondary.main" />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
               <AdminMetricCard icon={<AdminPanelSettings />} label="ADMINISTRATORS" value={dashboard?.totalAdmins ?? 0} helper="Admin accounts" color="info.main" />
@@ -90,7 +90,7 @@ const AdminDashboard = () => {
                   <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
                     {[
                       ["Students", dashboard?.totalStudents ?? 0],
-                      ["Coordinators", dashboard?.totalCoordinators ?? 0],
+                      ["Placement Coordinators", dashboard?.totalCoordinators ?? 0],
                       ["Administrators", dashboard?.totalAdmins ?? 0],
                     ].map(([label, value]) => (
                       <Card key={label} variant="outlined" sx={{ minWidth: { xs: "100%", sm: 180 }, flex: 1, borderRadius: 2.5 }}>
@@ -108,7 +108,7 @@ const AdminDashboard = () => {
               <Card className="anits-card">
                 <CardContent>
                   <Typography variant="h6" sx={{ mb: 1.5 }}>Quick actions</Typography>
-                  <Stack spacing={1}>
+                  <Stack spacing={1} className="anits-stagger">
                     {quickActions.map(([icon, label, route]) => (
                       <Button
                         key={label}

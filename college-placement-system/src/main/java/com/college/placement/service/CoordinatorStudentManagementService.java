@@ -325,6 +325,9 @@ public class CoordinatorStudentManagementService {
                         profile.getResumeUrl()
                 )
 
+                .portfolioLink(
+                        profile.getPortfolioLink()
+                )
 
                 // ============================
                 // Placement Details

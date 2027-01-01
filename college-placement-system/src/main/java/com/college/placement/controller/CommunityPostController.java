@@ -6,8 +6,10 @@ import com.college.placement.dto.response.*;
 import com.college.placement.entity.CommunityPostMedia;
 import com.college.placement.exception.ResourceNotFoundException;
 import com.college.placement.repository.CommunityPostMediaRepository;
+import com.college.placement.repository.MediaAssetRepository;
 import com.college.placement.service.CommunityMediaService;
 import com.college.placement.service.CommunityPostService;
+import com.college.placement.service.StudentAchievementService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
@@ -30,6 +32,8 @@ public class CommunityPostController {
     private final CommunityPostService postService;
     private final CommunityMediaService mediaService;
     private final CommunityPostMediaRepository mediaRepository;
+    private final MediaAssetRepository mediaAssetRepository;
+    private final StudentAchievementService achievementService;
 
     @GetMapping("/posts")
     @PreAuthorize("hasAnyRole('STUDENT','COORDINATOR','ADMIN')")
@@ -155,6 +159,38 @@ public class CommunityPostController {
             .header(HttpHeaders.CACHE_CONTROL, "private, max-age=3600")
             .contentType(MediaType.parseMediaType(mimeType))
             .body(resource);
+    }
+
+    @GetMapping("/media/profile/{studentId}/cover/{mediaId}")
+    @PreAuthorize("hasAnyRole('STUDENT','COORDINATOR','ADMIN')")
+    public ResponseEntity<Resource> getProfileCover(
+        @PathVariable Long studentId,
+        @PathVariable Long mediaId
+    ) {
+        var asset = mediaService.requireCurrentProfileCover(studentId, mediaId);
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CACHE_CONTROL, "private, max-age=3600")
+            .contentType(MediaType.parseMediaType(asset.getMimeType()))
+            .body(mediaService.loadCloudinaryAsset(asset));
+    }
+
+    @GetMapping("/media/achievements/{achievementId}/{mediaId}")
+    @PreAuthorize("hasAnyRole('STUDENT','COORDINATOR','ADMIN')")
+    public ResponseEntity<Resource> getAchievementMedia(
+        @PathVariable Long achievementId,
+        @PathVariable Long mediaId
+    ) {
+        var asset = mediaAssetRepository.findById(mediaId)
+            .filter(item -> item.getAchievement() != null
+                && achievementId.equals(item.getAchievement().getId())
+                && "ACHIEVEMENT_IMAGE".equals(item.getMediaCategory())
+                && item.getDeletedAt() == null)
+            .orElseThrow(() -> new ResourceNotFoundException("Media not found."));
+        achievementService.requireAchievementAccess(achievementId);
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CACHE_CONTROL, "private, max-age=3600")
+            .contentType(MediaType.parseMediaType(asset.getMimeType()))
+            .body(mediaService.loadCloudinaryAsset(asset));
     }
 
     @GetMapping("/media/{mediaId}")

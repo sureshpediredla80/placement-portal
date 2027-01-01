@@ -19,8 +19,9 @@ public class CertificateRequest {
     private String provider;
     private LocalDate issueDate;
 
-    @NotBlank(message = "Certificate URL is required")
     private String certificateUrl;
+
+    private Long mediaAttachmentId;
 
     @NotEmpty(message = "At least one skill is required")
     private Set<String> skillNames;

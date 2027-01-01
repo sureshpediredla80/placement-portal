@@ -100,10 +100,10 @@ const AdminCoordinatorsPage = () => {
     return (
         <Box className="anits-page">
             <AdminPageHeader
-                eyebrow="COORDINATOR ADMINISTRATION"
-                title="Coordinators"
+                eyebrow="PLACEMENT COORDINATOR ADMINISTRATION"
+                title="Placement Coordinators"
                 subtitle="Review placement coordinators and their department assignments."
-                chips={[{ label: `${filteredCoordinators.length} coordinators`, color: "primary" }]}
+                chips={[{ label: `${filteredCoordinators.length} placement coordinators`, color: "primary" }]}
             />
 
             <Typography
@@ -111,7 +111,7 @@ const AdminCoordinatorsPage = () => {
                 fontWeight={700}
                 mb={3}
             >
-                Coordinators
+                Placement Coordinators
             </Typography>
 
             <Box

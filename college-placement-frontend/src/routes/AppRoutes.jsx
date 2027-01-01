@@ -1,10 +1,10 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
+import { LayoutGroup } from "framer-motion";
 import { ROUTES } from "../constants/routes";
 import { ROLES } from "../constants/roles";
 import AppLoader from "../components/common/AppLoader";
 import LoginPage from "../features/auth/pages/LoginPage";
-import LandingPage from "../pages/LandingPage";
 
 // Layouts
 import AuthLayout from "../layouts/AuthLayout";
@@ -18,6 +18,7 @@ import PlacedStudentProfilePage from "../features/dashboard/pages/PlacedStudentP
 
 // Auth
 //const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
+const LandingPage = lazy(() => import("../pages/LandingPage"));
 const ForgotPasswordPage = lazy(() => import("../features/auth/pages/ForgotPasswordPage"));
 const ResetPasswordPage = lazy(() => import("../features/auth/pages/ResetPasswordPage"));
 // Admin
@@ -41,6 +42,7 @@ const CoordinatorCertificatesPage  = lazy(() => import("../features/coordinators
 const CoordinatorSessionsPage = lazy(() => import("../features/coordinators/pages/CoordinatorSessionsPage"));
 const CoordinatorTopicsPage = lazy(() => import("../features/topics/pages/CoordinatorTopicsPage"));
 const StudentTopicsPage = lazy(() => import("../features/topics/pages/StudentTopicsPage"));
+const LearningDetailsPage = lazy(() => import("../features/topics/pages/LearningDetailsPage"));
 const CoordinatorNewsPage = lazy(() => import("../features/news/pages/CoordinatorNewsPage"));
 const StudentNewsPages = lazy(() => import("../features/news/pages/StudentNewsPages.jsx"));
 const ResumeBuilderPage = lazy(() => import("../features/resume/page/ResumeBuilderPage"));
@@ -94,6 +96,7 @@ const ComingSoon = ({ title }) => (
 // ─── Routes ───────────────────────────────────────────────────────────────
 const AppRoutes = () => (
     <Suspense fallback={<AppLoader />}>
+      <LayoutGroup id="campus-connect">
       <Routes>
         {/* Default redirect */}
         <Route path="/" element={<LandingPage />} />
@@ -118,6 +121,7 @@ const AppRoutes = () => (
             <Route path={ROUTES.ADMIN_APPLICATIONS} element={<AdminApplicationsPage/>} />
             <Route path={ROUTES.ADMIN_CERTIFICATES} element={<AdminCertificatesPage/>} />
             <Route path={ROUTES.ADMIN_TOPICS} element={<AdminTopicsPage/>} />
+            <Route path={ROUTES.ADMIN_TOPIC_DETAILS} element={<LearningDetailsPage canManage listPath={ROUTES.ADMIN_TOPICS} sectionLabel="LEARNING OVERSIGHT" />} />
             <Route path={ROUTES.ADMIN_SESSIONS} element={<AdminSessionsPage/>} />
             <Route path={ROUTES.ADMIN_NEWS} element={<AdminNewsPage />} />
             <Route path={ROUTES.ADMIN_BRANCHES} element={<AdminBranchesPage />} />
@@ -155,6 +159,7 @@ const AppRoutes = () => (
             <Route path={ROUTES.COORDINATOR_APPLICATIONS} element={<CoordinatorApplicationsPage />}/>
             <Route path={ROUTES.COORDINATOR_COMPANY_APPLICATIONS} element={<CoordinatorCompanyApplicationsPage />}/>
             <Route path={ROUTES.COORDINATOR_TOPICS} element={<CoordinatorTopicsPage />} />
+            <Route path={ROUTES.COORDINATOR_TOPIC_DETAILS} element={<LearningDetailsPage canManage listPath={ROUTES.COORDINATOR_TOPICS} sectionLabel="LEARNING PROGRAMS" />} />
             <Route path={ROUTES.COORDINATOR_COMMUNITY} element={<CoordinatorCommunityPage />} />
           </Route>
         </Route>
@@ -176,6 +181,7 @@ const AppRoutes = () => (
             <Route path={ROUTES.STUDENT_PLACED_PROFILE} element={<PlacedStudentProfilePage />} />
             <Route path={ROUTES.STUDENT_COMPANY_DETAILS} element={<StudentCompanyDetailsPage />}/>
             <Route path={ROUTES.STUDENT_TOPICS} element={<StudentTopicsPage />} />
+            <Route path={ROUTES.STUDENT_TOPIC_DETAILS} element={<LearningDetailsPage listPath={ROUTES.STUDENT_TOPICS} sectionLabel="CAREER LEARNING" />} />
             <Route path={ROUTES.STUDENT_RESUME} element={<ResumeBuilderPage/>} />
             <Route path={ROUTES.STUDENT_COMMUNITY} element={<CommunityFeedPage />} />
             <Route path={ROUTES.STUDENT_ACHIEVEMENTS} element={<AchievementsPage />} />
@@ -187,6 +193,7 @@ const AppRoutes = () => (
         {/* 404 fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </LayoutGroup>
     </Suspense>
 );
 

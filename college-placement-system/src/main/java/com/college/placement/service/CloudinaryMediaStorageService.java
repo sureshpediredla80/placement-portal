@@ -90,13 +90,77 @@ public class CloudinaryMediaStorageService {
         }
     }
 
+    public UploadResult uploadAttachment(
+        byte[] bytes,
+        String folder,
+        String publicId,
+        String resourceType,
+        String extension
+    ) {
+        if ("image".equals(resourceType)) {
+            return upload(bytes, folder, publicId, false);
+        }
+        if (!"video".equals(resourceType) && !"raw".equals(resourceType)) {
+            throw new IllegalArgumentException("Unsupported Cloudinary resource type.");
+        }
+
+        String cloudinaryPublicId = "raw".equals(resourceType)
+            ? publicId + "." + extension
+            : publicId;
+        try {
+            Map<?, ?> result = getCloudinary().uploader().upload(bytes, ObjectUtils.asMap(
+                "resource_type", resourceType,
+                "type", "authenticated",
+                "folder", folder,
+                "public_id", cloudinaryPublicId,
+                "overwrite", false,
+                "unique_filename", false,
+                "use_filename", false
+            ));
+            String storedPublicId = String.valueOf(result.get("public_id"));
+            String expectedPublicId = folder + "/" + cloudinaryPublicId;
+            if (!expectedPublicId.equals(storedPublicId)) {
+                if (!storedPublicId.isBlank() && !"null".equals(storedPublicId)) {
+                    delete(storedPublicId, resourceType);
+                }
+                throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Cloud storage returned an unexpected media identifier."
+                );
+            }
+            return new UploadResult(
+                storedPublicId,
+                createDeliveryUrl(storedPublicId, resourceType),
+                number(result.get("bytes")),
+                number(result.get("width")),
+                number(result.get("height"))
+            );
+        } catch (ResponseStatusException ex) {
+            throw ex;
+        } catch (IOException | RuntimeException ex) {
+            logger.error("Cloudinary attachment upload failed for resource type {} ({}).",
+                resourceType, ex.getClass().getSimpleName());
+            throw new ResponseStatusException(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Cloudinary media upload failed. Check service availability and free-plan usage limits."
+            );
+        }
+    }
+
     public void delete(String publicId) {
+        delete(publicId, "image");
+    }
+
+    public void delete(String publicId, String resourceType) {
         if (publicId == null || publicId.isBlank()) {
             throw new IllegalArgumentException("A Cloudinary public ID is required.");
         }
+        if (!Set.of("image", "video", "raw").contains(resourceType)) {
+            throw new IllegalArgumentException("Unsupported Cloudinary resource type.");
+        }
         try {
             Map<?, ?> result = getCloudinary().uploader().destroy(publicId, ObjectUtils.asMap(
-                "resource_type", "image",
+                "resource_type", resourceType,
                 "type", "authenticated",
                 "invalidate", true
             ));
@@ -105,27 +169,38 @@ public class CloudinaryMediaStorageService {
                 throw new IOException("Cloudinary did not confirm media deletion.");
             }
         } catch (IOException | RuntimeException ex) {
-            logger.error("Cloudinary image deletion failed ({}).", ex.getClass().getSimpleName());
+            logger.error("Cloudinary media deletion failed for resource type {} ({}).",
+                resourceType, ex.getClass().getSimpleName());
             throw new ResponseStatusException(
                 HttpStatus.SERVICE_UNAVAILABLE,
-                "Cloudinary image deletion failed. The media record was not changed."
+                "Cloudinary media deletion failed. The media record was not changed."
             );
         }
     }
 
     public String createDeliveryUrl(String publicId) {
-        return getCloudinary().url()
-            .resourceType("image")
+        return createDeliveryUrl(publicId, "image");
+    }
+
+    public String createDeliveryUrl(String publicId, String resourceType) {
+        var url = getCloudinary().url()
+            .resourceType(resourceType)
             .type("authenticated")
             .secure(true)
-            .signed(true)
-            .transformation(new Transformation().quality("auto"))
-            .generate(publicId);
+            .signed(true);
+        if ("image".equals(resourceType)) {
+            url.transformation(new Transformation().quality("auto"));
+        }
+        return url.generate(publicId);
     }
 
     public Resource download(String publicId) {
+        return download(publicId, "image");
+    }
+
+    public Resource download(String publicId, String resourceType) {
         try {
-            HttpRequest request = HttpRequest.newBuilder(URI.create(createDeliveryUrl(publicId)))
+            HttpRequest request = HttpRequest.newBuilder(URI.create(createDeliveryUrl(publicId, resourceType)))
                 .timeout(Duration.ofSeconds(20))
                 .GET()
                 .build();
@@ -148,10 +223,10 @@ public class CloudinaryMediaStorageService {
         } catch (ResponseStatusException ex) {
             throw ex;
         } catch (IOException ex) {
-            logger.error("Cloudinary image retrieval failed ({}).", ex.getClass().getSimpleName());
+            logger.error("Cloudinary media retrieval failed ({}).", ex.getClass().getSimpleName());
             throw new ResponseStatusException(
                 HttpStatus.SERVICE_UNAVAILABLE,
-                "Cloudinary image retrieval failed."
+                "Cloudinary media retrieval failed."
             );
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();

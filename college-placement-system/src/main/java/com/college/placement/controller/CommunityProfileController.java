@@ -2,7 +2,9 @@ package com.college.placement.controller;
 
 import com.college.placement.dto.response.PublicStudentProfileResponse;
 import com.college.placement.dto.response.StudentAchievementResponse;
+import com.college.placement.dto.response.MediaUploadResponse;
 import com.college.placement.dto.request.StudentAchievementRequest;
+import com.college.placement.service.CommunityMediaService;
 import com.college.placement.service.PublicStudentProfileService;
 import com.college.placement.service.StudentAchievementService;
 import jakarta.validation.Valid;
@@ -15,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/community")
@@ -22,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 public class CommunityProfileController {
     private final PublicStudentProfileService publicProfileService;
     private final StudentAchievementService achievementService;
+    private final CommunityMediaService mediaService;
 
     @GetMapping("/students/discover")
     @PreAuthorize("hasAnyRole('STUDENT','COORDINATOR','ADMIN')")
@@ -60,6 +64,14 @@ public class CommunityProfileController {
         @Valid @RequestBody StudentAchievementRequest request
     ) {
         return ResponseEntity.status(HttpStatus.CREATED).body(achievementService.create(request));
+    }
+
+    @PostMapping(value = "/students/me/achievements/media", consumes = "multipart/form-data")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<MediaUploadResponse> uploadAchievementImage(
+        @RequestParam("file") MultipartFile file
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(mediaService.uploadAchievementImage(file));
     }
 
     @PutMapping("/students/me/achievements/{achievementId}")

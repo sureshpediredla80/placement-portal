@@ -35,7 +35,7 @@ const CoordinatorProfilePage = () => {
       try {
         setProfile(await getMyCoordinatorProfile());
       } catch (err) {
-        if (active) setError(err.response?.data?.message || err.message || "Unable to load coordinator profile.");
+        if (active) setError(err.response?.data?.message || err.message || "Unable to load the placement coordinator profile.");
       } finally {
         if (active) setLoading(false);
       }
@@ -50,21 +50,21 @@ const CoordinatorProfilePage = () => {
   return (
     <Box className="anits-page">
       <CoordinatorPageHeader
-        eyebrow="COORDINATOR ACCOUNT"
+        eyebrow="PLACEMENT COORDINATOR ACCOUNT"
         title="My profile"
         subtitle="Placement operations and departmental information."
       />
       <Card className="anits-card" sx={{ mb: 2.5, overflow: "hidden" }}>
-        <Box sx={{ height: 140, background: "linear-gradient(135deg, #0D4C7A 0%, #1769AA 70%, #DCEAF4 70%)" }} />
+        <Box sx={{ height: 140, background: "linear-gradient(135deg, #07584F 0%, #087B6D 70%, #DDEFE9 70%)" }} />
         <CardContent sx={{ px: { xs: 2.5, sm: 3.5 } }}>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mt: -7 }}>
             <Avatar sx={{ width: 112, height: 112, border: "5px solid white", bgcolor: "primary.main", fontSize: 38, fontWeight: 800 }}>
               {profile?.user?.fullName?.[0]?.toUpperCase() || "C"}
             </Avatar>
             <Box sx={{ pt: { xs: 0, sm: 6 } }}>
-              <Typography variant="h4">{profile?.user?.fullName || "Coordinator"}</Typography>
+              <Typography variant="h4">{profile?.user?.fullName || "Placement Coordinator"}</Typography>
               <Typography variant="subtitle1" color="text.secondary">{profile?.department || "Placement Coordination"}</Typography>
-              <Chip size="small" label="Coordinator" color="primary" sx={{ mt: 1.25 }} />
+              <Chip size="small" label="Placement Coordinator" color="primary" sx={{ mt: 1.25 }} />
             </Box>
           </Stack>
         </CardContent>
@@ -79,7 +79,12 @@ const CoordinatorProfilePage = () => {
               </Stack>
               <Detail label="FULL NAME" value={profile?.user?.fullName} />
               <Detail label="EMAIL" value={profile?.user?.email} />
-              <Detail label="ROLE" value={profile?.user?.role?.replace("ROLE_", "")} />
+              <Detail
+                label="ROLE"
+                value={profile?.user?.role === "ROLE_COORDINATOR"
+                  ? "Placement Coordinator"
+                  : profile?.user?.role?.replace("ROLE_", "")}
+              />
             </CardContent>
           </Card>
         </Grid>

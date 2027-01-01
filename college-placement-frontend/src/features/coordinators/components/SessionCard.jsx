@@ -1,183 +1,151 @@
 import {
-    Card,
-    CardContent,
-    Typography,
-    Button,
-    Stack,
-    IconButton,
-    Box,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  IconButton,
+  Stack,
+  Typography,
 } from "@mui/material";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 
-import {
-    Person,
-    Business,
-    Event,
-    Delete
-} from "@mui/icons-material";
+const SessionCard = ({ session, onViewDetails, onDelete }) => {
+  const sessionDate = session.sessionDate ? new Date(session.sessionDate) : null;
+  const validDate = sessionDate && !Number.isNaN(sessionDate.getTime());
+  const dateDay = validDate ? sessionDate.toLocaleDateString(undefined, { day: "2-digit" }) : "--";
+  const dateMonth = validDate ? sessionDate.toLocaleDateString(undefined, { month: "short" }) : "DATE";
+  const dateLabel = validDate
+    ? sessionDate.toLocaleString(undefined, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      })
+    : "Schedule to be announced";
 
-const SessionCard = ({ session,onViewDetails, onDelete}) => {
-    return (
-        <Card
-            sx={{
-                position: "relative",
-                overflow: "hidden",
-                borderRadius: 3,
-                height: "100%",
-                transition: "all .3s ease",
-                cursor: "pointer",
-
-                "&::before": {
-                    content: '""',
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    width: 0,
-                    height: "4px",
-                    background:
-                        "linear-gradient(90deg, #1976d2, #42a5f5)",
-                    transition: "width .35s ease",
-                },
-
-                "&:hover": {
-                    transform: "translateY(-6px)",
-                    boxShadow: "0 16px 30px rgba(0,0,0,.12)",
-                    filter: "brightness(1.02)",
-                },
-
-                "&:hover::before": {
-                    width: "100%",
-                },
-                "&:hover .company-title": {
-                    color: "#1976d2",
-                },
-            }}
+  return (
+    <Card
+      className="anits-card"
+      sx={{
+        height: "100%",
+        overflow: "hidden",
+        borderRadius: "22px 22px 22px 8px",
+        transition: "transform 220ms ease, box-shadow 220ms ease",
+        "&:hover": {
+          transform: "translateY(-4px)",
+          boxShadow: "0 18px 38px rgba(21, 70, 95, .13)",
+        },
+      }}
+    >
+      <Box
+        sx={{
+          minHeight: 118,
+          px: 2.5,
+          py: 2,
+          display: "flex",
+          alignItems: "center",
+          gap: 2,
+          color: "common.white",
+          bgcolor: "#173c54",
+          backgroundImage: "linear-gradient(115deg, #173c54 0%, #21617a 100%)",
+        }}
+      >
+        <Box
+          aria-label={validDate ? `${dateMonth} ${dateDay}` : "Date to be announced"}
+          sx={{
+            flex: "0 0 66px",
+            textAlign: "center",
+            py: 1,
+            borderRadius: "16px 6px 16px 6px",
+            bgcolor: "rgba(255,255,255,.13)",
+            border: "1px solid rgba(255,255,255,.18)",
+          }}
         >
-            <CardContent
-                sx={{
-                    p: 2,
-                    position: "relative",
-                    "&:last-child": {
-                        pb: 2,
-                    },
-                }}
-            >
-                <Box
-                    sx={{
-                        position: "absolute",
-                        top: 8,
-                        right: 8,
-                    }}
-                >
-                    {onDelete && (
-                        <IconButton
-                            color="error"
-                            onClick={() =>
-                                onDelete(session.id)
-                            }
-                        >
-                            <Delete />
-                        </IconButton>
-                    )}
-                </Box>
-                <Stack spacing={1.5}>
+          <Typography variant="caption" sx={{ display: "block", fontWeight: 750, letterSpacing: ".1em" }}>
+            {dateMonth.toUpperCase()}
+          </Typography>
+          <Typography variant="h5" sx={{ fontWeight: 850, lineHeight: 1.1 }}>
+            {dateDay}
+          </Typography>
+        </Box>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Typography variant="overline" sx={{ color: "rgba(255,255,255,.72)", letterSpacing: ".13em" }}>
+            CAMPUS SESSION
+          </Typography>
+          <Typography
+            variant="h6"
+            component="h2"
+            sx={{
+              fontWeight: 780,
+              lineHeight: 1.25,
+              overflowWrap: "anywhere",
+              display: "-webkit-box",
+              WebkitBoxOrient: "vertical",
+              WebkitLineClamp: 2,
+              overflow: "hidden",
+            }}
+          >
+            {session.title}
+          </Typography>
+        </Box>
+        {onDelete && (
+          <IconButton
+            aria-label="Delete session"
+            color="inherit"
+            onClick={() => onDelete(session.id)}
+            sx={{ alignSelf: "flex-start", ml: -1 }}
+          >
+            <DeleteOutlineRoundedIcon />
+          </IconButton>
+        )}
+      </Box>
 
-                    {/* Session Title */}
-                    <Typography
-                        variant="h6"
-                        sx={{
-                            fontWeight: 700,
-                            pr: 5,
-                        }}
-                    >
-                        {session.title}
-                    </Typography>
-
-                    {/* Speaker */}
-                    <Typography
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            color: "#4B5563",
-                            fontSize: "0.95rem",
-                            fontWeight: 500,
-                        }}
-                    >
-                        <Person
-                            fontSize="small"
-                            sx={{
-                                mr: 1,
-                                color: "#6B7280",
-                            }}
-                        />
-                        {session.speakerName}
-                    </Typography>
-
-                    {/* Organization */}
-                    <Typography
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            color: "#374151",
-                            fontSize: "0.95rem",
-                            fontWeight: 500,
-                        }}
-                    >
-                        <Business
-                            fontSize="small"
-                            sx={{
-                                mr: 1,
-                                color: "#6B7280",
-                            }}
-                        />
-                        {session.speakerOrganization}
-                    </Typography>
-
-                    {/* Date */}
-                    <Typography
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            color: "#374151",
-                            fontSize: "0.95rem",
-                            fontWeight: 500,
-                        }}
-                    >
-                        <Event
-                            fontSize="small"
-                            sx={{
-                                mr: 1,
-                                color: "#6B7280",
-                            }}
-                        />
-
-                        {new Date(
-                            session.sessionDate
-                        ).toLocaleDateString()}
-                    </Typography>
-
-                    <Button
-                        variant="contained"
-                        fullWidth
-                        size="small"
-                        sx={{
-                            mt: 1,
-                            py: 1,
-                            fontSize: "0.85rem",
-                            fontWeight: 600,
-                            textTransform: "none",
-                            borderRadius: 2,
-                        }}
-                        onClick={
-                            onViewDetails
-                        }
-                    >
-                        View Details
-                    </Button>
-
-                </Stack>
-            </CardContent>
-        </Card>
-    );
+      <CardContent sx={{ p: 2.5 }}>
+        <Stack spacing={1.5}>
+          <Stack direction="row" spacing={1.25} alignItems="center">
+            <CalendarMonthOutlinedIcon fontSize="small" color="primary" />
+            <Typography variant="body2" color="text.secondary">{dateLabel}</Typography>
+          </Stack>
+          <Stack direction="row" spacing={1.25} alignItems="center">
+            <PersonOutlineRoundedIcon fontSize="small" color="primary" />
+            <Typography variant="body2" sx={{ fontWeight: 650 }}>
+              {session.speakerName || "Speaker to be announced"}
+            </Typography>
+          </Stack>
+          <Stack direction="row" spacing={1.25} alignItems="center">
+            <BusinessOutlinedIcon fontSize="small" color="primary" />
+            <Typography variant="body2" color="text.secondary">
+              {session.speakerOrganization || "Organization not specified"}
+            </Typography>
+          </Stack>
+          <Button
+            variant="text"
+            fullWidth
+            endIcon={<ArrowForwardRoundedIcon />}
+            onClick={onViewDetails}
+            sx={{
+              mt: 0.5,
+              justifyContent: "space-between",
+              borderTop: "1px solid",
+              borderColor: "divider",
+              borderRadius: 0,
+              pt: 1.5,
+              fontWeight: 750,
+              textTransform: "none",
+            }}
+          >
+            View session details
+          </Button>
+        </Stack>
+      </CardContent>
+    </Card>
+  );
 };
 
 export default SessionCard;

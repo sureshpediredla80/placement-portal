@@ -35,5 +35,8 @@ public class StudentAchievementRequest {
     @Size(max = 255)
     private String mediaUrl;
 
+    @Size(max = 500)
+    private String mediaKey;
+
     private CommunityVisibility visibility;
 }

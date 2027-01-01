@@ -7,6 +7,7 @@ import com.college.placement.dto.response.StudentProfileResponse;
 import com.college.placement.service.StudentProfileService;
 import com.college.placement.service.CommunityMediaService;
 import com.college.placement.dto.response.ProfilePhotoUploadResponse;
+import com.college.placement.dto.response.ProfileCoverUploadResponse;
 import com.college.placement.dto.response.StudentListResponse;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -124,6 +125,18 @@ public class StudentProfileController {
             @RequestParam("file") MultipartFile file) {
         ProfilePhotoUploadResponse uploaded = communityMediaService.uploadProfilePhoto(file);
         studentProfileService.updateProfilePhotoUrl(uploaded.getProfilePhotoUrl());
+        return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED).body(uploaded);
+    }
+
+    @PostMapping(value = "/me/cover-photo", consumes = "multipart/form-data")
+    @PreAuthorize("hasRole('STUDENT')")
+    @Operation(summary = "Upload the authenticated student's profile cover")
+    @SecurityRequirement(name = "Bearer Authentication")
+    public ResponseEntity<ProfileCoverUploadResponse> uploadProfileCover(
+            @RequestParam("file") MultipartFile file) {
+        ProfileCoverUploadResponse uploaded = communityMediaService.uploadProfileCover(file);
+        studentProfileService.updateCoverImageUrl(uploaded.getCoverImageUrl());
+        communityMediaService.syncCurrentProfilePhotoVisibility();
         return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED).body(uploaded);
     }
 

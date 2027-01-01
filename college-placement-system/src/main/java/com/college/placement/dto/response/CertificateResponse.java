@@ -18,6 +18,7 @@ public class CertificateResponse {
     private String provider;
     private LocalDate issueDate;
     private String certificateUrl;
+    private MediaAttachmentResponse media;
     private CertificateStatus status;
     private Set<SkillResponse> skills;
 }

@@ -106,7 +106,7 @@ const StudentDashboard = () => {
 
       {error && <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError("")}>{error}</Alert>}
 
-      <Grid container spacing={2.5} sx={{ mb: 3 }}>
+      <Grid container spacing={2.5} className="anits-stagger" sx={{ mb: 3 }}>
         <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
           <StudentMetricCard icon={<WorkOutlineOutlined />} label="ELIGIBLE DRIVES" value={eligible.length} helper="Based on current eligibility" />
         </Grid>
@@ -160,7 +160,7 @@ const StudentDashboard = () => {
                   No eligible opportunities are currently available.
                 </Typography>
               ) : (
-                <List disablePadding>
+                <List disablePadding className="anits-stagger">
                   {eligible.slice(0, 5).map((company) => (
                     <ListItemButton
                       key={company.id}
@@ -233,7 +233,7 @@ const StudentDashboard = () => {
         <Card className="anits-card" sx={{ mt: 2.5 }}>
           <CardContent>
             <Typography variant="h6" sx={{ mb: 1.5 }}>Upcoming placement sessions</Typography>
-            <Grid container spacing={1.5}>
+            <Grid container spacing={1.5} className="anits-stagger">
               {sessions.slice(0, 4).map((session) => (
                 <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={session.id}>
                   <Box sx={{ p: 2, height: "100%", border: "1px solid", borderColor: "divider", borderRadius: 2.5 }}>

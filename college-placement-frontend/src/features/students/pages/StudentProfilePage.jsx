@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import {
   Alert,
-  Avatar,
   Box,
   Button,
   Card,
@@ -18,6 +18,7 @@ import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import LinkedInIcon from "@mui/icons-material/LinkedIn";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
 import MailOutlinedIcon from "@mui/icons-material/MailOutlined";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import axiosInstance from "../../../services/axiosInstance";
@@ -25,6 +26,7 @@ import { getMyCertificates } from "../../certificates/api/certificateApi";
 import AppLoader from "../../../components/common/AppLoader";
 import AppSnackbar from "../../../components/common/AppSnackbar";
 import AuthenticatedMedia from "../../../components/common/AuthenticatedMedia";
+import MotionAvatar from "../../../components/motion/MotionAvatar";
 import UpdateProfileDialog from "../components/UpdateProfileDialog";
 import StudentPageHeader from "../components/StudentPageHeader";
 import maleAvatar from "../../../assets/avatars/male.png";
@@ -33,6 +35,7 @@ import otherAvatar from "../../../assets/avatars/other.png";
 import { ENV } from "../../../config/env";
 
 const formatEnum = (value) => value ? String(value).replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase()) : "Not provided";
+const MotionTypography = motion.create(Typography);
 
 const Detail = ({ label, value }) => (
   <Box sx={{ py: 1 }}>
@@ -85,12 +88,13 @@ const StudentProfilePage = () => {
     student?.githubLink,
     student?.linkedinLink,
     student?.resumeUrl,
+    student?.portfolioLink,
     student?.whatsappNumber,
     student?.personalEmail,
     student?.cgpa,
     student?.branch?.name,
   ].filter(Boolean).length;
-  const completion = Math.round((completedFields / 7) * 100);
+  const completion = Math.round((completedFields / 8) * 100);
 
   const showSnackbar = (message, severity) => setSnackbar({ open: true, message, severity });
 
@@ -104,28 +108,33 @@ const StudentProfilePage = () => {
       />
 
       <Card className="anits-card" sx={{ mb: 2.5, overflow: "hidden" }}>
-        <Box
-          sx={{
-            height: { xs: 120, sm: 170 },
-            backgroundImage: student?.coverImageUrl ? `url(${student.coverImageUrl})` : "linear-gradient(135deg, #0D4C7A 0%, #1769AA 58%, #DCEAF4 58%, #F7FAFD 100%)",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            position: "relative",
-          }}
-        >
-          <Box sx={{ position: "absolute", right: { xs: 16, md: 32 }, top: 22, color: "rgba(255,255,255,.9)" }}>
-            <SchoolOutlinedIcon sx={{ fontSize: { xs: 56, md: 84 } }} />
-          </Box>
-        </Box>
+        <AuthenticatedMedia src={student?.coverImageUrl}>
+          {(coverUrl) => (
+            <Box
+              sx={{
+                height: { xs: 120, sm: 170 },
+                backgroundImage: coverUrl ? `url("${coverUrl}")` : "linear-gradient(135deg, #07584F 0%, #087B6D 58%, #DDEFE9 58%, #F5F9F7 100%)",
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                position: "relative",
+              }}
+            >
+              <Box sx={{ position: "absolute", right: { xs: 16, md: 32 }, top: 22, color: "rgba(255,255,255,.9)" }}>
+                <SchoolOutlinedIcon sx={{ fontSize: { xs: 56, md: 84 } }} />
+              </Box>
+            </Box>
+          )}
+        </AuthenticatedMedia>
         <CardContent sx={{ px: { xs: 2, sm: 3.5 }, pb: 3.5 }}>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2.5} sx={{ mt: { xs: -7, sm: -5.5 } }}>
             <AuthenticatedMedia
               src={student?.profilePhotoUrl ? `${ENV.API_BASE_URL}${student.profilePhotoUrl}` : avatarImage}
             >
               {(imageUrl) => (
-                <Avatar
+                <MotionAvatar
                   src={imageUrl}
                   alt={student?.user?.fullName}
+                  layoutId={`student-avatar-${student.id}`}
                   sx={{
                     width: { xs: 112, sm: 128 },
                     height: { xs: 112, sm: 128 },
@@ -137,9 +146,13 @@ const StudentProfilePage = () => {
               )}
             </AuthenticatedMedia>
             <Box sx={{ flex: 1, pt: { xs: 0, sm: 6.5 } }}>
-              <Typography variant="h4" sx={{ fontSize: { xs: "1.65rem", sm: "2.15rem" } }}>
+              <MotionTypography
+                variant="h4"
+                layoutId={`student-name-${student.id}`}
+                sx={{ fontSize: { xs: "1.65rem", sm: "2.15rem" } }}
+              >
                 {student?.user?.fullName || "Student"}
-              </Typography>
+              </MotionTypography>
               <Typography variant="subtitle1" color="text.secondary" sx={{ mt: 0.5 }}>
                 {student?.professionalHeadline || headlineParts.join(" • ") || "ANITS Student"}
               </Typography>
@@ -175,6 +188,11 @@ const StudentProfilePage = () => {
             {student?.resumeUrl && (
               <Grid size={{ xs: 12, sm: "auto" }}>
                 <Chip component={Link} href={student.resumeUrl} target="_blank" rel="noreferrer" clickable icon={<DescriptionOutlinedIcon />} label="Resume" variant="outlined" />
+              </Grid>
+            )}
+            {student?.portfolioLink && (
+              <Grid size={{ xs: 12, sm: "auto" }}>
+                <Chip component={Link} href={student.portfolioLink} target="_blank" rel="noreferrer" clickable icon={<LanguageOutlinedIcon />} label="Portfolio" variant="outlined" />
               </Grid>
             )}
           </Grid>
@@ -214,7 +232,7 @@ const StudentProfilePage = () => {
               {student?.skills?.length ? (
                 <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
                   {student.skills.map((skill) => (
-                    <Chip key={skill.id || skill.name} label={skill.name} sx={{ mb: 0.5, bgcolor: "rgba(23,105,170,.07)", color: "primary.dark" }} />
+                    <Chip key={skill.id || skill.name} label={skill.name} sx={{ mb: 0.5, bgcolor: "rgba(8,123,109,.07)", color: "primary.dark" }} />
                   ))}
                 </Stack>
               ) : (

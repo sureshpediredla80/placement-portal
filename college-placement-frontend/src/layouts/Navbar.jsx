@@ -29,6 +29,7 @@ import { useAuthContext } from "../hooks/useAuthContext";
 
 import { getInitials } from "../utils/helpers";
 import { ROUTES } from "../constants/routes";
+import BrandLockup from "../components/common/BrandLockup";
 
 const Navbar = ({ onMenuClick }) => {
   const { user, logout } = useAuthContext();
@@ -100,12 +101,13 @@ const Navbar = ({ onMenuClick }) => {
           position="fixed"
           elevation={0}
           sx={{
-            bgcolor: "rgba(255,255,255,.88)",
+            bgcolor: "rgba(250,253,251,.84)",
             color: "text.primary",
             borderBottom: "1px solid",
             borderColor: "divider",
             backdropFilter: "blur(18px)",
             WebkitBackdropFilter: "blur(18px)",
+            boxShadow: "0 8px 28px rgba(18, 58, 53, 0.035)",
             zIndex: (theme) => theme.zIndex.drawer + 1,
           }}
       >
@@ -123,15 +125,8 @@ const Navbar = ({ onMenuClick }) => {
             <MenuIcon />
           </IconButton>
 
-          {/* Page title spacer */}
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-            <Typography
-              variant="subtitle1"
-              noWrap
-              sx={{ display: { xs: "none", sm: "block" }, fontSize: "0.95rem" }}
-            >
-              ANITS Placement Portal
-            </Typography>
+            <BrandLockup size={36} />
           </Box>
 
           {/* Notifications */}
