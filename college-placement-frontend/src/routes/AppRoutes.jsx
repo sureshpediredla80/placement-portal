@@ -26,6 +26,7 @@ const AdminDashboard = lazy(() => import("../features/dashboard/pages/AdminDashb
 const CoordinatorDashboard = lazy(() => import("../features/dashboard/pages/CoordinatorDashboard"));
 const StudentDashboard = lazy(() => import("../features/dashboard/pages/StudentDashboard"));
 const StudentProfilePage = lazy(() => import("../features/students/pages/StudentProfilePage"));
+const StudentDetailsPage = lazy(() => import("../features/students/pages/StudentDetailsPage"));
 const StudentCompaniesPage = lazy(() => import("../features/companies/pages/StudentCompaniesPage"));
 const StudentCompanyDetailsPage = lazy(() => import("../features/companies/pages/StudentCompanyDetailsPage"));
 const StudentCertificatesPage = lazy(() => import("../features/certificates/pages/StudentCertificatesPage"));
@@ -113,7 +114,9 @@ const AppRoutes = () => (
           <Route element={<MainLayout />}>
             <Route path={ROUTES.ADMIN_DASHBOARD} element={<AdminDashboard />} />
             <Route path={ROUTES.ADMIN_USERS} element={<AdminUsersPage/>} />
-            <Route path={ROUTES.ADMIN_STUDENTS} element={<AdminStudentsPage />} />
+            <Route path={ROUTES.ADMIN_STUDENTS} element={<AdminStudentsPage />}>
+              <Route path=":studentId" element={<StudentDetailsPage />} />
+            </Route>
             <Route path={ROUTES.ADMIN_COORDINATORS} element={<AdminCoordinatorsPage/>} />
             <Route path={ROUTES.ADMIN_COMPANIES} element={<AdminCompaniesPage/>} />
             <Route path={ROUTES. ADMIN_COMPANY_DETAILS} element={<AdminCompanyDetailsPage />}/>
@@ -154,7 +157,9 @@ const AppRoutes = () => (
                 element={<NotificationPage />}
             />
             <Route path={ROUTES.COORDINATOR_PROFILE} element={<CoordinatorProfilePage />}/>
-            <Route path={ROUTES.COORDINATOR_STUDENTS} element={<CoordinatorStudentsPage />}/>
+            <Route path={ROUTES.COORDINATOR_STUDENTS} element={<CoordinatorStudentsPage />}>
+              <Route path=":studentId" element={<StudentDetailsPage />} />
+            </Route>
             <Route path={ROUTES. COORDINATOR_COMPANY_DETAILS} element={<CoordinatorCompanyDetailsPage />}/>
             <Route path={ROUTES.COORDINATOR_APPLICATIONS} element={<CoordinatorApplicationsPage />}/>
             <Route path={ROUTES.COORDINATOR_COMPANY_APPLICATIONS} element={<CoordinatorCompanyApplicationsPage />}/>

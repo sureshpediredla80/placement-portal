@@ -6,6 +6,7 @@ import com.college.placement.exception.BadRequestException;
 import com.college.placement.service.ApplicationService;
 import com.college.placement.dto.request.ApplicationRequest;
 import com.college.placement.dto.response.ApplicationResponse;
+import com.college.placement.dto.response.ApplicationStatusCountResponse;
 import com.college.placement.dto.response.PlacedStudentShowcaseResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -206,13 +207,34 @@ public class PlacementApplicationController {
     @SecurityRequirement(name = "Bearer Authentication")
     public ResponseEntity<Page<ApplicationResponse>> getAllApplications(
             @RequestParam(name = "status", required = false) ApplicationStatus status,
-            @ParameterObject @PageableDefault(page = 0, size = 10, sort = "id", direction = Sort.Direction.DESC)       Pageable pageable)
+            @RequestParam(name = "year", required = false) Integer year,
+            @RequestParam(name = "graduationYear", required = false) Integer graduationYear,
+            @ParameterObject @PageableDefault(
+                    page = 0,
+                    size = 25,
+                    sort = {"applicationDate", "id"},
+                    direction = Sort.Direction.DESC
+            ) Pageable pageable)
     {
-        log.info("REST request to fetch all applications with status filter: {}", status);
+        log.info(
+                "REST request to fetch cohort applications with year {}, graduation year {}, and status {}",
+                year,
+                graduationYear,
+                status
+        );
 
         validatePageable(pageable);
-        Page<ApplicationResponse> response = applicationService.getAllApplications(status, pageable);
+        Page<ApplicationResponse> response =
+                applicationService.getAllApplications(status, year, graduationYear, pageable);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/status-counts")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COORDINATOR')")
+    @Operation(summary = "Get global application counts grouped by status")
+    @SecurityRequirement(name = "Bearer Authentication")
+    public ResponseEntity<List<ApplicationStatusCountResponse>> getApplicationStatusCounts() {
+        return ResponseEntity.ok(applicationService.getApplicationStatusCounts());
     }
 
     /**
@@ -233,6 +255,7 @@ public class PlacementApplicationController {
      * @return ResponseEntity with updated {@link ApplicationResponse} DTO
      */
     @PutMapping("/{applicationId}/reject")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COORDINATOR')")
     @Operation(summary = "Put rejectApplication")
     @SecurityRequirement(name = "Bearer Authentication")
     public ResponseEntity<ApplicationResponse> rejectApplication(

@@ -101,7 +101,7 @@ const BulkUploadDialog = ({
 
             setResultDialogOpen(true);
 
-            onSuccess();
+            onSuccess?.();
 
             setFile(null);
 

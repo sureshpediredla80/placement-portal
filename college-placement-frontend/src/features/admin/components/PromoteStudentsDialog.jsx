@@ -39,7 +39,7 @@ const PromoteStudentsDialog = ({
                     "success"
                 );
 
-                onSuccess();
+                onSuccess?.();
 
                 onClose();
 

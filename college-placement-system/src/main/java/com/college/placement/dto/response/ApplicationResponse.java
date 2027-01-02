@@ -20,6 +20,8 @@ public class ApplicationResponse {
     private Long studentId;
     private String fullName;
     private String rollNumber;
+    private Integer year;
+    private Integer graduationYear;
 
     private Long companyId;
     private String companyName;

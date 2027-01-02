@@ -149,24 +149,28 @@ export const deleteCompany =
     };
 
 export const getApplications = async (
-    status = "APPLIED",
+    status = "ALL",
     page = 0,
-    size = 10
+    size = 25,
+    filters = {}
 ) => {
-
+    const params = { page, size };
+    if (status && status !== "ALL") params.status = status;
+    if (filters.year != null) params.year = filters.year;
+    if (filters.graduationYear != null) params.graduationYear = filters.graduationYear;
     const response =
         await axiosInstance.get(
             "/api/applications",
             {
-                params: {
-                    status,
-                    page,
-                    size,
-                    sort: "id,DESC",
-                },
+                params,
             }
         );
 
+    return response.data;
+};
+
+export const getApplicationStatusCounts = async () => {
+    const response = await axiosInstance.get("/api/applications/status-counts");
     return response.data;
 };
 export const getApplicationById = async (

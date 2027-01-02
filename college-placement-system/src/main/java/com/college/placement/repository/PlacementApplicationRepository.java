@@ -2,6 +2,7 @@ package com.college.placement.repository;
 import com.college.placement.entity.Branch;
 import com.college.placement.entity.ApplicationStatus;
 import com.college.placement.entity.PlacementApplication;
+import com.college.placement.dto.response.ApplicationStatusCountResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,6 +20,40 @@ public interface PlacementApplicationRepository extends JpaRepository<PlacementA
     Page<PlacementApplication> findByStudentId(Long studentId, Pageable pageable);
     Page<PlacementApplication> findByCompanyId(Long companyId, Pageable pageable);
     Page<PlacementApplication> findByCompanyIdAndStatus(Long companyId, ApplicationStatus status, Pageable pageable);
+    @Query(
+        value = """
+            SELECT pa
+            FROM PlacementApplication pa
+            JOIN FETCH pa.student s
+            JOIN FETCH s.user
+            JOIN FETCH pa.company
+            WHERE (:status IS NULL OR pa.status = :status)
+              AND (:year IS NULL OR (s.year = :year AND s.graduated = false))
+              AND (:graduationYear IS NULL OR s.graduationYear = :graduationYear)
+            """,
+        countQuery = """
+            SELECT COUNT(pa)
+            FROM PlacementApplication pa
+            JOIN pa.student s
+            WHERE (:status IS NULL OR pa.status = :status)
+              AND (:year IS NULL OR (s.year = :year AND s.graduated = false))
+              AND (:graduationYear IS NULL OR s.graduationYear = :graduationYear)
+            """
+    )
+    Page<PlacementApplication> findApplicationsForCohort(
+        @Param("status") ApplicationStatus status,
+        @Param("year") Integer year,
+        @Param("graduationYear") Integer graduationYear,
+        Pageable pageable
+    );
+
+    @Query("""
+        SELECT new com.college.placement.dto.response.ApplicationStatusCountResponse(pa.status, COUNT(pa))
+        FROM PlacementApplication pa
+        GROUP BY pa.status
+        """)
+    List<ApplicationStatusCountResponse> countApplicationsByStatus();
+
     List<PlacementApplication> findByCompanyId(Long companyId);
     Optional<PlacementApplication> findByStudentIdAndCompanyId(Long studentId, Long companyId);
     boolean existsByStudentIdAndCompanyId(Long studentId, Long companyId);

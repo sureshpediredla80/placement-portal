@@ -2,6 +2,7 @@ package com.college.placement.service;
 import com.college.placement.service.email.EmailService;
 import com.college.placement.dto.request.ApplicationRequest;
 import com.college.placement.dto.response.ApplicationResponse;
+import com.college.placement.dto.response.ApplicationStatusCountResponse;
 import com.college.placement.entity.*;
 import com.college.placement.repository.*;
 import com.college.placement.exception.*;
@@ -251,28 +252,47 @@ public class ApplicationService {
     }
 
     /**
-     * Retrieves all applications in the system, with optional status filter.
-     * Uses in-memory filtering if status is provided.
+     * Retrieves applications matching the requested academic-year and/or graduation-year cohort.
      *
      * @param status optional status to filter by
+     * @param year optional current academic year; graduated students are excluded
+     * @param graduationYear optional graduation year
      * @param pageable pagination details
-     * @return a page of all applications
+     * @return a database-filtered page of applications
      */
     @Transactional(readOnly = true)
-    public Page<ApplicationResponse> getAllApplications(ApplicationStatus status, Pageable pageable) {
-        log.info("Retrieving all applications with status filter: {}", status);
-
-        if (status == null) {
-            return placementApplicationRepository.findAll(pageable)
-                    .map(this::mapToApplicationResponse);
+    public Page<ApplicationResponse> getAllApplications(
+            ApplicationStatus status,
+            Integer year,
+            Integer graduationYear,
+            Pageable pageable
+    ) {
+        if (year == null && graduationYear == null) {
+            throw new BadRequestException("Select an academic year or graduation year to search applications.");
         }
 
-        List<PlacementApplication> allApps = placementApplicationRepository.findAll();
-        List<PlacementApplication> filteredApps = allApps.stream()
-                .filter(app -> app.getStatus() == status)
-                .collect(Collectors.toList());
+        if (year != null && (year < 1 || year > 4)) {
+            throw new BadRequestException("Academic year must be between 1 and 4.");
+        }
 
-        return getPaginatedResponse(filteredApps, pageable);
+        if (graduationYear != null && (graduationYear < 1900 || graduationYear > 2200)) {
+            throw new BadRequestException("Graduation year must be between 1900 and 2200.");
+        }
+
+        log.info(
+                "Retrieving applications for academic year {} and graduation year {} with status {}",
+                year,
+                graduationYear,
+                status
+        );
+        return placementApplicationRepository
+                .findApplicationsForCohort(status, year, graduationYear, pageable)
+                .map(this::mapToApplicationResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ApplicationStatusCountResponse> getApplicationStatusCounts() {
+        return placementApplicationRepository.countApplicationsByStatus();
     }
 
     /**
@@ -843,6 +863,8 @@ public class ApplicationService {
                 .studentId(student != null ? student.getId() : null)
                 .fullName(student != null && student.getUser() != null ? student.getUser().getFullName() : null)
                 .rollNumber(student != null ? student.getRollNumber() : null)
+                .year(student != null ? student.getYear() : null)
+                .graduationYear(student != null ? student.getGraduationYear() : null)
                 .companyId(company != null ? company.getId() : null)
                 .companyName(company != null ? company.getCompanyName() : null)
                 .roleOffered(company != null ? company.getRoleOffered() : null)

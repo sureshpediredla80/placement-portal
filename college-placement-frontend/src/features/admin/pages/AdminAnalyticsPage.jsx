@@ -4,7 +4,7 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Toolti
 import AdminPageHeader from "../components/AdminPageHeader";
 import AdminMetricCard from "../components/AdminMetricCard";
 import { getAdminDashboard } from "../../dashboard/api/dashboardApi";
-import { getAllCompanies, getApplications } from "../../coordinators/api/coordinatorApi";
+import { getAllCompanies, getApplicationStatusCounts } from "../../coordinators/api/coordinatorApi";
 
 const COLORS = ["#087B6D", "#2E7D5B", "#C84C4C", "#D7952E"];
 
@@ -20,20 +20,19 @@ const AdminAnalyticsPage = () => {
     const load = async () => {
       setLoading(true);
       try {
-        const [adminData, companyData] = await Promise.all([
+        const [adminData, companyData, statusCounts] = await Promise.all([
           getAdminDashboard(),
           getAllCompanies(0, 100),
+          getApplicationStatusCounts(),
         ]);
         const statuses = ["APPLIED", "SELECTED", "REJECTED"];
-        const applicationPages = await Promise.all(
-          statuses.map((status) => getApplications(status, 0, 1))
-        );
         if (!active) return;
         setDashboard(adminData);
         setCompanies(companyData.content || []);
-        setApplicationCounts(statuses.map((status, index) => ({
+        const countsByStatus = new Map(statusCounts.map(({ status, count }) => [status, count]));
+        setApplicationCounts(statuses.map((status) => ({
           name: status,
-          value: applicationPages[index].totalElements || 0,
+          value: countsByStatus.get(status) || 0,
         })));
       } catch (err) {
         if (active) setError(err.response?.data?.message || err.message || "Unable to load placement analytics.");

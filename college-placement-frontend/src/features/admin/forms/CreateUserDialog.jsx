@@ -99,7 +99,7 @@ const CreateUserDialog = ({
                     "success"
                 );
 
-                onUserCreated();
+                onUserCreated?.();
 
                 onClose();
 

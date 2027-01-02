@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { Outlet, useNavigate, useParams } from "react-router-dom";
 import { Chip } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import IconButton from "@mui/material/IconButton";
 import RefreshIcon from "@mui/icons-material/Refresh";
-import StudentDetailsDialog
-    from "../components/StudentDetailsDialog";
 import SearchIcon from "@mui/icons-material/Search";
 import CoordinatorPageHeader from "../components/CoordinatorPageHeader";
 import FilterListIcon from "@mui/icons-material/FilterList";
@@ -26,15 +25,15 @@ import {
     TableHead,
     TableRow,
 } from "@mui/material";
-import {
-    getStudentDetails,
-} from "../api/coordinatorApi";
+import { ROUTES } from "../../../constants/routes";
 import { getCoordinatorStudents } from "../api/coordinatorApi";
 import {
     searchStudents,
     getStudentByRollNumber
 } from "../api/coordinatorApi";
 const CoordinatorStudentsPage = () => {
+    const navigate = useNavigate();
+    const { studentId } = useParams();
     const [
         openSearchDialog,
         setOpenSearchDialog,
@@ -55,16 +54,7 @@ const CoordinatorStudentsPage = () => {
         useState(false);
     const [students, setStudents] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [
-        selectedStudent,
-        setSelectedStudent,
-    ] = useState(null);
-
-    const [
-        openStudentDialog,
-        setOpenStudentDialog,
-    ] = useState(false);
-    const fetchStudents = async (
+    const fetchStudents = useCallback(async (
         currentPage = page,
         currentSize = rowsPerPage
     ) => {
@@ -97,57 +87,11 @@ const CoordinatorStudentsPage = () => {
 
         }
 
+    }, [page, rowsPerPage]);
+    const handleViewStudent = (studentId) => {
+        navigate(`${ROUTES.COORDINATOR_STUDENTS}/${studentId}`);
     };
-
-    useEffect(() => {
-
-        if (hasSearched) {
-
-            if (filters) {
-
-                handleSearch(
-                    filters,
-                    page,
-                    rowsPerPage
-                );
-
-            }
-
-        } else {
-
-            fetchStudents(
-                page,
-                rowsPerPage
-            );
-
-        }
-
-    }, [
-        page,
-        rowsPerPage,
-        filters,
-        hasSearched,
-    ]);
-    const handleViewStudent =
-        async (studentId) => {
-            try {
-                const response =
-                    await getStudentDetails(
-                        studentId
-                    );
-
-                setSelectedStudent(
-                    response
-                );
-
-                setOpenStudentDialog(
-                    true
-                );
-            } catch (error) {
-                console.error(error);
-            }
-        };
-    const handleSearch = async (
+    const handleSearch = useCallback(async (
 
         filters,
 
@@ -196,7 +140,31 @@ const CoordinatorStudentsPage = () => {
 
         }
 
-    };
+    }, [page, rowsPerPage]);
+
+    useEffect(() => {
+        if (studentId) return;
+        let active = true;
+        Promise.resolve().then(() => {
+            if (!active) return;
+            if (hasSearched && filters) {
+                handleSearch(filters, page, rowsPerPage);
+            } else if (!hasSearched) {
+                fetchStudents(page, rowsPerPage);
+            }
+        });
+        return () => {
+            active = false;
+        };
+    }, [
+        fetchStudents,
+        filters,
+        handleSearch,
+        hasSearched,
+        page,
+        rowsPerPage,
+        studentId,
+    ]);
     const handleRollNumberSearch = async () => {
 
         if (!rollNumber.trim()) {
@@ -241,7 +209,7 @@ const CoordinatorStudentsPage = () => {
         }
     };
 
-    if (loading) {
+    if (loading && !studentId) {
         return (
             <Box
                 sx={{
@@ -274,6 +242,8 @@ const CoordinatorStudentsPage = () => {
         borderBottom: "none",
     };
     return (
+        <>
+        <Box sx={{ display: studentId ? "none" : "block" }}>
         <Box className="anits-page">
             <CoordinatorPageHeader
                 eyebrow="STUDENT OPERATIONS"
@@ -476,6 +446,7 @@ const CoordinatorStudentsPage = () => {
                                         </TableCell>
                                         <TableCell>
                                             <IconButton
+                                                aria-label={`View details for ${student.fullName || "student"}`}
                                                 onClick={() =>
                                                     handleViewStudent(
                                                         student.id
@@ -544,14 +515,10 @@ const CoordinatorStudentsPage = () => {
                 }
                 onSearch={handleSearch}
             />
-            <StudentDetailsDialog
-                open={openStudentDialog}
-                onClose={() =>
-                    setOpenStudentDialog(false)
-                }
-                student={selectedStudent}
-            />
         </Box>
+        </Box>
+        <Outlet />
+        </>
     );
 };
 

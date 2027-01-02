@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { Outlet, useNavigate, useParams } from "react-router-dom";
 import { Chip } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import IconButton from "@mui/material/IconButton";
@@ -8,10 +9,9 @@ import InputBase from "@mui/material/InputBase";
 import Paper from "@mui/material/Paper";
 import Divider from "@mui/material/Divider";
 import FilterListIcon from "@mui/icons-material/FilterList";
-import StudentDetailsDialog
-    from "../../coordinators/components/StudentDetailsDialog";
 import SearchStudentsDialog from "../../coordinators/components/SearchStudentsDialog";
 import AdminPageHeader from "../components/AdminPageHeader";
+import { ROUTES } from "../../../constants/routes";
 import {
     Box,
 
@@ -26,14 +26,14 @@ import {
     TableRow,
 } from "@mui/material";
 import {
-    getStudentDetails,
-
     searchStudents,
     getStudentByRollNumber,
 
 } from "../../coordinators/api/coordinatorApi";
 
 const AdminStudentsPage = () => {
+    const navigate = useNavigate();
+    const { studentId } = useParams();
 
     const [
         openSearchDialog,
@@ -49,56 +49,11 @@ const AdminStudentsPage = () => {
     const [rollNumber, setRollNumber] = useState("");
     const [students, setStudents] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [
-        selectedStudent,
-        setSelectedStudent,
-    ] = useState(null);
 
-    const [
-        openStudentDialog,
-        setOpenStudentDialog,
-    ] = useState(false);
-
-
-
-    useEffect(() => {
-
-        if (!hasSearched || !filters) {
-            return;
-        }
-
-        handleSearch(
-            filters,
-            page,
-            rowsPerPage
-        );
-
-    }, [
-        page,
-        rowsPerPage,
-        filters,
-        hasSearched,
-    ]);
-    const handleViewStudent =
-        async (studentId) => {
-            try {
-                const response =
-                    await getStudentDetails(
-                        studentId
-                    );
-
-                setSelectedStudent(
-                    response
-                );
-
-                setOpenStudentDialog(
-                    true
-                );
-            } catch (error) {
-                console.error(error);
-            }
-        };
-    const handleSearch = async (
+    const handleViewStudent = (studentId) => {
+        navigate(`${ROUTES.ADMIN_STUDENTS}/${studentId}`);
+    };
+    const handleSearch = useCallback(async (
 
         filters,
         currentPage = page,
@@ -127,7 +82,18 @@ const AdminStudentsPage = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [page, rowsPerPage]);
+
+    useEffect(() => {
+        if (studentId || !hasSearched || !filters) return;
+        let active = true;
+        Promise.resolve().then(() => {
+            if (active) handleSearch(filters, page, rowsPerPage);
+        });
+        return () => {
+            active = false;
+        };
+    }, [filters, handleSearch, hasSearched, page, rowsPerPage, studentId]);
     const handleRollNumberSearch = async () => {
         if (!rollNumber.trim()) {
             return;
@@ -165,7 +131,7 @@ const AdminStudentsPage = () => {
         }
     };
 
-    if (loading) {
+    if (loading && !studentId) {
         return (
             <Box
                 sx={{
@@ -200,6 +166,8 @@ const AdminStudentsPage = () => {
     };
 
     return (
+        <>
+        <Box sx={{ display: studentId ? "none" : "block" }}>
         <Box className="anits-page">
             <AdminPageHeader
                 eyebrow="STUDENT ADMINISTRATION"
@@ -272,6 +240,7 @@ const AdminStudentsPage = () => {
                         />
 
                         <IconButton
+                            aria-label="Filter students"
                             onClick={() =>
                                 setOpenSearchDialog(true)
                             }
@@ -375,6 +344,7 @@ const AdminStudentsPage = () => {
                                     </TableCell>
                                     <TableCell>
                                         <IconButton
+                                            aria-label={`View details for ${student.fullName || "student"}`}
                                             onClick={() =>
                                                 handleViewStudent(
                                                     student.id
@@ -442,14 +412,10 @@ const AdminStudentsPage = () => {
                 }
                 onSearch={handleSearch}
             />
-            <StudentDetailsDialog
-                open={openStudentDialog}
-                onClose={() =>
-                    setOpenStudentDialog(false)
-                }
-                student={selectedStudent}
-            />
         </Box>
+        </Box>
+        <Outlet />
+        </>
     );
 };
 
